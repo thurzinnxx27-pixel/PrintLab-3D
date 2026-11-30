@@ -180,6 +180,12 @@ body.dark-theme .btn-fav { background: rgba(26,31,38,0.9); }
 .testimonial-photos.count-1 { grid-template-columns: minmax(0, 1fr); }
 .testimonial-photos.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .testimonial-photos img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); }
+.testimonial-photos img.review-photo-clickable { cursor: zoom-in; transition: transform .18s, box-shadow .18s; }
+.testimonial-photos img.review-photo-clickable:hover { transform: scale(1.025); box-shadow: 0 5px 18px rgba(0,0,0,.18); }
+.review-photo-lightbox { position: fixed; inset: 0; z-index: 10050; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.90); }
+.review-photo-lightbox.open { display: flex; }
+.review-photo-lightbox img { display: block; max-width: min(100%, 1100px); max-height: 88vh; object-fit: contain; border-radius: 10px; box-shadow: 0 12px 45px rgba(0,0,0,.4); }
+.review-photo-lightbox button { position: absolute; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 25px; cursor: pointer; }
 .testimonial-photos.count-1 img { aspect-ratio: 16 / 10; max-height: 220px; }
 .star-rating { font-size: 32px; color: #d1d5db; cursor: pointer; display: flex; gap: 5px; justify-content: center; margin-bottom: 16px; }
 .star-rating .active { color: #F59E0B; }
@@ -710,12 +716,17 @@ body.dark-theme select:-webkit-autofill {
     <div class="review-upload-field">
       <label for="rev-images">Adicionar fotos do produto (opcional)</label>
       <input type="file" id="rev-images" accept="image/jpeg,image/png,image/webp" multiple onchange="handleReviewImages(event)">
-      <small id="rev-image-hint">Escolha até 3 fotos. Cada imagem pode ter no máximo 5 MB.</small>
+      <small id="rev-image-hint">Escolha até 3 fotos. Cada imagem pode ter no máximo 10 MB.</small>
       <div class="review-image-previews" id="rev-image-previews"></div>
     </div>
     <button class="btn btn-primary" onclick="submitReview()" id="btn-submit-review">Enviar Avaliação</button>
     <p class="error" id="rev-error" style="text-align:center;"></p>
   </div>
+</div>
+
+<div class="review-photo-lightbox" id="review-photo-lightbox" role="dialog" aria-modal="true" aria-label="Foto da avaliação" onclick="closeReviewPhoto()">
+  <button type="button" aria-label="Fechar foto" onclick="closeReviewPhoto(event)">×</button>
+  <img id="review-photo-lightbox-image" src="" alt="Foto ampliada da avaliação" onclick="event.stopPropagation()">
 </div>
 
 <main id="view-account" class="hidden">
@@ -1018,6 +1029,17 @@ body.dark-theme select:-webkit-autofill {
 </div>
 
 <script type="module">
+// Evita que o navegador restaure uma posição de rolagem incorreta ao atualizar a página.
+const navigationEntry = performance.getEntriesByType("navigation")[0];
+if (navigationEntry?.type === "reload") {
+  try { history.scrollRestoration = "manual"; } catch (_) {}
+  const resetScrollAfterReload = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  resetScrollAfterReload();
+  window.addEventListener("pageshow", resetScrollAfterReload, { once: true });
+  window.addEventListener("load", resetScrollAfterReload, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(resetScrollAfterReload));
+}
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getFirestore, collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc,
@@ -1055,7 +1077,8 @@ const CONFIG = Object.freeze({
   couponDiscount: 0.10,
   expressFee: 10.00,
   originCep: "80310-260",
-  maxImageBytes: 5 * 1024 * 1024
+  maxImageBytes: 5 * 1024 * 1024,
+  maxReviewImageBytes: 10 * 1024 * 1024
 });
 
 let products = [];
@@ -1539,9 +1562,9 @@ function populateEditForm() {
   if (currentUserProfile.avatar && safeImageURL(currentUserProfile.avatar)) preview.innerHTML = `<img src="${esc(currentUserProfile.avatar)}" alt="Foto do perfil">`;
   else preview.textContent = (currentUserProfile.name || "U").charAt(0).toUpperCase();
 }
-async function uploadCloudinaryImage(file) {
+async function uploadCloudinaryImage(file, maxBytes = CONFIG.maxImageBytes) {
   if (!file.type.startsWith("image/")) throw new Error("Escolha um arquivo de imagem.");
-  if (file.size > CONFIG.maxImageBytes) throw new Error("Cada imagem deve ter no máximo 5 MB.");
+  if (file.size > maxBytes) throw new Error(`A imagem deve ter no máximo ${Math.round(maxBytes / 1024 / 1024)} MB.`);
   const form = new FormData();
   form.append("file", file);
   form.append("upload_preset", CONFIG.cloudinaryPreset);
@@ -2154,13 +2177,32 @@ function renderTestimonials() {
     const name = String(review.name || "Cliente").slice(0, 100);
     const images = Array.isArray(review.images) ? review.images.map(safeImageURL).filter(Boolean).slice(0, 3) : [];
     const photosHTML = images.length
-      ? `<div class="testimonial-photos count-${images.length}">${images.map((url, index) => `<img src="${esc(url)}" alt="Foto ${index + 1} enviada por ${esc(name)}" loading="lazy" decoding="async">`).join("")}</div>`
+      ? `<div class="testimonial-photos count-${images.length}">${images.map((url, index) => `<img class="review-photo-clickable" data-review-photo="${esc(url)}" src="${esc(url)}" alt="Ampliar foto ${index + 1} enviada por ${esc(name)}" loading="lazy" decoding="async" role="button" tabindex="0" title="Clique para ampliar">`).join("")}</div>`
       : "";
     return `<article class="testimonial-card"><div class="testimonial-stars" aria-label="Nota ${rating} de 5">${"★".repeat(rating)}${"☆".repeat(5 - rating)}</div>${photosHTML}<p class="testimonial-text">“${esc(review.comment)}”</p><div class="testimonial-author"><div class="testimonial-avatar">${esc(name.charAt(0).toUpperCase())}</div><div><div style="color:var(--text)">${esc(name)}</div><div style="font-size:12px;color:var(--muted);font-weight:400">Compra verificada</div></div></div></article>`;
   }).join("");
   reviewCarouselIndex = 0;
   updateTestimonialsCarousel();
 }
+
+window.openReviewPhoto = function (url) {
+  const safeUrl = safeImageURL(url);
+  if (!safeUrl) return;
+  const modal = byId("review-photo-lightbox");
+  const image = byId("review-photo-lightbox-image");
+  if (!modal || !image) return;
+  image.src = safeUrl;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeReviewPhoto = function (event) {
+  if (event) event.stopPropagation();
+  const modal = byId("review-photo-lightbox");
+  const image = byId("review-photo-lightbox-image");
+  if (modal) modal.classList.remove("open");
+  if (image) image.src = "";
+  document.body.style.overflow = "";
+};
 
 function clearPendingReviewFiles() {
   pendingReviewFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
@@ -2186,19 +2228,16 @@ function renderReviewImagePreviews() {
   container.innerHTML = oldImages + newImages;
   const remaining = Math.max(0, 3 - existingReviewImages.length - pendingReviewFiles.length);
   const hint = byId("rev-image-hint");
-  if (hint) hint.textContent = `Até 3 fotos no total. ${remaining} ${remaining === 1 ? "espaço disponível" : "espaços disponíveis"}. Cada imagem pode ter no máximo 5 MB.`;
+  if (hint) hint.textContent = `Até 3 fotos no total. ${remaining} ${remaining === 1 ? "espaço disponível" : "espaços disponíveis"}. Cada imagem pode ter no máximo 10 MB.`;
   const input = byId("rev-images");
   if (input) input.disabled = remaining === 0;
 }
 window.handleReviewImages = function (event) {
-  // Capture the selected files before clearing previews. Clearing the input first
-  // would erase event.target.files on mobile browsers (including iPhone Safari).
+  // Adiciona as novas fotos às que já foram escolhidas, sem apagar a seleção anterior.
   const chosenFiles = Array.from(event.target.files || []);
-  pendingReviewFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
-  pendingReviewFiles = [];
   const accepted = [];
   const problems = [];
-  const slots = Math.max(0, 3 - existingReviewImages.length);
+  const slots = Math.max(0, 3 - existingReviewImages.length - pendingReviewFiles.length);
   for (const file of chosenFiles) {
     if (accepted.length >= slots) {
       problems.push("Você pode manter no máximo 3 fotos por avaliação.");
@@ -2208,16 +2247,17 @@ window.handleReviewImages = function (event) {
       problems.push(`O arquivo "${file.name}" não é JPG, PNG ou WEBP.`);
       continue;
     }
-    if (file.size > CONFIG.maxImageBytes) {
-      problems.push(`A foto "${file.name}" ultrapassa 5 MB.`);
+    if (file.size > CONFIG.maxReviewImageBytes) {
+      problems.push(`A foto "${file.name}" ultrapassa 10 MB.`);
       continue;
     }
     accepted.push({ file, previewUrl: URL.createObjectURL(file) });
   }
-  pendingReviewFiles = accepted;
+  pendingReviewFiles.push(...accepted);
   renderReviewImagePreviews();
   if (problems.length) showError("rev-error", problems.join(" "));
   else showError("rev-error", "");
+  // Limpa somente o input para permitir selecionar novamente o mesmo arquivo.
   event.target.value = "";
 };
 window.removeReviewImage = function (index) {
@@ -2322,7 +2362,7 @@ window.submitReview = async function () {
     }
 
     const uploadedImages = [];
-    for (const item of pendingReviewFiles) uploadedImages.push(await uploadCloudinaryImage(item.file));
+    for (const item of pendingReviewFiles) uploadedImages.push(await uploadCloudinaryImage(item.file, CONFIG.maxReviewImageBytes));
     const allImages = [...existingReviewImages, ...uploadedImages].slice(0, 3);
     const reviewRef = reviewEditMode && window.currentReviewDocumentPath
       ? window.currentReviewDocumentPath
@@ -2993,6 +3033,21 @@ function init() {
   renderCart();
   subscribeProducts();
   subscribeReviews();
+  const testimonialsTrack = byId("testimonials-grid");
+  if (testimonialsTrack) {
+    testimonialsTrack.addEventListener("click", event => {
+      const photo = event.target.closest("[data-review-photo]");
+      if (photo) window.openReviewPhoto(photo.dataset.reviewPhoto);
+    });
+    testimonialsTrack.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const photo = event.target.closest("[data-review-photo]");
+      if (photo) { event.preventDefault(); window.openReviewPhoto(photo.dataset.reviewPhoto); }
+    });
+  }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") window.closeReviewPhoto();
+  });
   initTestimonialsCarousel();
   listenStoreSettings();
   initScrollAnimations();

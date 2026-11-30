@@ -857,6 +857,7 @@ body.dark-theme select:-webkit-autofill {
       <div class="tabs">
         <button class="tab active" data-tab="orders" onclick="switchTab('orders')">Pedidos</button>
         <button class="tab" data-tab="products" onclick="switchTab('products')">Produtos</button>
+        <button class="tab" data-tab="kits" onclick="switchTab('kits')">🎁 Fazer um kit</button>
         <button class="tab" data-tab="reports" onclick="switchTab('reports')">📊 Relatórios</button>
       </div>
       <section id="tab-orders">
@@ -881,14 +882,13 @@ body.dark-theme select:-webkit-autofill {
               <label class="field"><span>Cores (separadas por vírgula)</span><input id="p-colors" placeholder="Ex: Preto, Branco, Azul"></label>
               <label class="field"><span>Tamanhos e Preços (opcional)</span><input id="p-sizes" placeholder="Ex: P: 50.00, M: 80.00, G: 100.00"></label>
               <div style="border:1px solid var(--border);border-radius:12px;padding:13px;margin:12px 0;background:var(--bg-soft)">
-                <strong style="display:block;margin-bottom:8px">🏷️ Desconto por quantidade</strong>
-                <label class="field"><span>Faixas de desconto (opcional)</span><input id="p-quantity-discounts" placeholder="Ex: 2:5, 3:8, 5:12"></label>
-                <small class="muted">Formato: quantidade mínima:desconto em %. Ex.: 2:5 = 5% a partir de 2 unidades. Vale para unidades do mesmo produto no carrinho.</small>
+                <strong style="display:block;margin-bottom:6px">🏷️ Desconto fixo por quantidade</strong>
+                <div style="font-size:13px;line-height:1.8">2 unidades: <strong>5%</strong><br>3 ou 4 unidades: <strong>8%</strong><br>5 ou mais unidades: <strong>12%</strong></div>
+                <small class="muted">Essas faixas são automáticas para todos os produtos comuns. Você não precisa configurar nada ao cadastrar cada produto. Kits não acumulam esse desconto.</small>
               </div>
               <div style="border:1px solid var(--border);border-radius:12px;padding:13px;margin:12px 0;background:var(--bg-soft)">
                 <label class="field" style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><input type="checkbox" id="p-is-kit" style="width:auto;transform:scale(1.2)"><strong>🎁 Este produto é um Kit / Combo</strong></label>
-                <label class="field"><span>Produtos que fazem parte do kit</span><textarea id="p-kit-items" rows="2" placeholder="Ex.: Vaso Espiral x2; Suporte de celular x1"></textarea></label>
-                <small class="muted">Informe os nomes exatamente como aparecem na loja e a quantidade. O kit terá preço próprio definido no campo Preço Base acima.</small>
+                <div id="p-kit-items-summary" class="muted" style="font-size:13px">Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.</div>
               </div>
               <div class="shipping-admin-note"><strong>Dados para o frete:</strong> informe o peso e as medidas do produto já embalado para envio. Peso em kg; medidas em cm. Para produtos com tamanhos diferentes, use as medidas da embalagem maior.</div>
               <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
@@ -912,6 +912,18 @@ body.dark-theme select:-webkit-autofill {
             <h3>Produtos cadastrados</h3>
             <div id="admin-products-list"><div class="empty">Carregando…</div></div>
           </div>
+        </div>
+      </section>
+      <section id="tab-kits" class="hidden">
+        <div class="card" style="max-width:850px;margin:0 auto">
+          <h3>🎁 Montar um kit / combo</h3>
+          <p class="muted" style="font-size:13px;margin-bottom:16px">Todos os produtos cadastrados na loja aparecem aqui. Selecione os itens e as quantidades que farão parte do kit.</p>
+          <div id="kit-product-picker"><div class="empty">Carregando produtos…</div></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <button type="button" class="btn btn-primary" onclick="continueKitCreation()">Continuar e preencher o kit</button>
+            <button type="button" class="btn btn-ghost" onclick="renderKitProductPicker()">Atualizar lista</button>
+          </div>
+          <p class="muted" style="font-size:12px;margin-top:12px">Na próxima etapa, você poderá colocar nome, descrição, foto, preço promocional e dados de envio do kit.</p>
         </div>
       </section>
       <section id="tab-reports" class="hidden">
@@ -1054,6 +1066,7 @@ let favorites = readJSON("pl_favs", []);
 let cart = readJSON("pl_cart", []);
 let cartStep = 1;
 let pendingImages = [];
+let draftKitItems = [];
 let unsubOrders = null;
 let unsubMyOrders = null;
 let unsubMyLoyalty = null;
@@ -1633,7 +1646,7 @@ function productCardsHTML(visible) {
       </div>
       <div class="product-info"><span class="product-cat">${esc(product.category || "Geral")}</span>
         <h3>${esc(product.name)}</h3><div class="product-badges">${badges}</div>
-        <p>${esc(product.description || "")}</p>${Array.isArray(product.quantityDiscounts) && product.quantityDiscounts.length ? `<small style="display:block;color:var(--green-dark);font-weight:600;margin:4px 0 8px">🏷️ Desconto a partir de ${Math.min(...product.quantityDiscounts.map(t=>Number(t.minQty)))} unidades</small>` : ""}<div class="product-bottom"><span class="price">${fmt(product.price)}</span>
+        <p>${esc(product.description || "")}</p>${!product.isKit ? `<small style="display:block;color:var(--green-dark);font-weight:600;margin:4px 0 8px">🏷️ Até 12% de desconto levando mais unidades</small>` : ""}<div class="product-bottom"><span class="price">${fmt(product.price)}</span>
         ${soldOut ? '<button type="button" class="btn btn-outline btn-sm" disabled>Esgotado</button>' : hasOptions ? `<button type="button" class="btn btn-primary btn-sm" data-choose-id="${id}">Escolher</button>` : `<button type="button" class="btn btn-primary btn-sm" data-add-id="${id}">Adicionar</button>`}
       </div></div></article>`;
   }).join("");
@@ -1690,8 +1703,8 @@ window.openModal = function (id) {
   if (product.isKit && Array.isArray(product.kitItems) && product.kitItems.length) {
     byId("modal-desc").textContent += "\n\nEste combo inclui: " + product.kitItems.map(item => `${item.qty}× ${item.name}`).join(", ");
   }
-  if (!product.isKit && Array.isArray(product.quantityDiscounts) && product.quantityDiscounts.length) {
-    byId("modal-desc").textContent += "\n\nDesconto por quantidade: " + product.quantityDiscounts.map(t => `${t.minQty}+ unidades: ${t.percent}%`).join(" · ");
+  if (!product.isKit) {
+    byId("modal-desc").textContent += "\n\nDesconto automático por quantidade: 2 unidades: 5% · 3 ou 4 unidades: 8% · 5 ou mais: 12%.";
   }
   byId("modal-price").textContent = fmt(activeModalPrice);
   const addButton = byId("modal-add-btn");
@@ -1747,9 +1760,14 @@ window.addToCartFromModal = function () {
 // Cart
 function getCartItemKey(id, color, size) { return `${id}_${color || "padrao"}_${size || "padrao"}`; }
 
+const FIXED_QUANTITY_DISCOUNTS = [
+  { minQty: 2, percent: 5 },
+  { minQty: 3, percent: 8 },
+  { minQty: 5, percent: 12 }
+];
 function quantityDiscountFor(product, qty) {
-  if (!product || product.isKit || !Array.isArray(product.quantityDiscounts)) return 0;
-  return product.quantityDiscounts.filter(tier => Number(qty) >= Number(tier.minQty)).sort((a,b) => Number(b.minQty)-Number(a.minQty))[0]?.percent || 0;
+  if (!product || product.isKit) return 0;
+  return FIXED_QUANTITY_DISCOUNTS.filter(tier => Number(qty) >= tier.minQty).sort((a,b) => b.minQty-a.minQty)[0]?.percent || 0;
 }
 function cartLineTotals(item) {
   const product = products.find(entry => entry.id === item.id);
@@ -2398,7 +2416,7 @@ function subscribeProducts() {
   if (unsubProducts) unsubProducts();
   unsubProducts = onSnapshot(collection(db, "products"), snapshot => {
     products = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    renderCategories(); renderProducts(); renderFavorites(); renderAdminProducts(); renderCart(); renderStats(); renderSalesReport();
+    renderCategories(); renderProducts(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport();
   }, error => {
     console.error("Erro ao carregar produtos:", error);
     showToast("Não foi possível carregar os produtos.");
@@ -2472,8 +2490,9 @@ window.logoutAdmin = async function () {
 };
 window.switchTab = function (name) {
   document.querySelectorAll(".tab[data-tab]").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === name));
-  ["orders", "products", "reports"].forEach(tab => byId(`tab-${tab}`).classList.toggle("hidden", name !== tab));
+  ["orders", "products", "kits", "reports"].forEach(tab => byId(`tab-${tab}`).classList.toggle("hidden", name !== tab));
   if (name === "reports") renderSalesReport();
+  if (name === "kits") renderKitProductPicker();
 };
 function subscribeAdminOrders() {
   if (unsubOrders) return;
@@ -2682,7 +2701,7 @@ function renderAdminProducts() {
   if (!products.length) { container.innerHTML = '<div class="empty">Nenhum produto cadastrado.</div>'; return; }
   container.innerHTML = products.map(product => {
     const image = productImages(product)[0];
-    return `<div class="admin-product"><div class="thumb">${image ? `<img src="${esc(image)}" alt="">` : placeholderHTML()}</div><div class="admin-product-info"><strong>${esc(product.name)}</strong><span class="muted">${esc(product.category || "Geral")}${product.isKit ? " · 🎁 Kit/Combo" : ""}${Array.isArray(product.quantityDiscounts) && product.quantityDiscounts.length ? " · 🏷️ Desconto por quantidade" : ""}</span></div><div class="admin-product-price">${fmt(product.price)}</div><div class="admin-product-actions"><button class="icon-btn" onclick="editProduct('${esc(product.id)}')" aria-label="Editar">✎</button><button class="icon-btn danger" onclick="deleteProduct('${esc(product.id)}')" aria-label="Excluir">🗑</button></div></div>`;
+    return `<div class="admin-product"><div class="thumb">${image ? `<img src="${esc(image)}" alt="">` : placeholderHTML()}</div><div class="admin-product-info"><strong>${esc(product.name)}</strong><span class="muted">${esc(product.category || "Geral")}${product.isKit ? " · 🎁 Kit/Combo" : ""}${!product.isKit ? " · 🏷️ Desconto automático" : ""}</span></div><div class="admin-product-price">${fmt(product.price)}</div><div class="admin-product-actions"><button class="icon-btn" onclick="editProduct('${esc(product.id)}')" aria-label="Editar">✎</button><button class="icon-btn danger" onclick="deleteProduct('${esc(product.id)}')" aria-label="Excluir">🗑</button></div></div>`;
   }).join("");
 }
 window.handleImages = function (event) {
@@ -2722,13 +2741,57 @@ function renderImagePreviews() {
   preview.innerHTML = pendingImages.map((image, index) => `<div style="position:relative;width:80px;height:80px;border-radius:8px;overflow:hidden"><img src="${esc(image.url)}" alt="Prévia" style="width:100%;height:100%;object-fit:cover"><button type="button" onclick="removeImage(${index})" aria-label="Remover imagem" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:50%;width:22px;height:22px">×</button></div>`).join("");
 }
 window.removeImage = function (index) { pendingImages.splice(index, 1); renderImagePreviews(); };
+window.renderKitProductPicker = function (selectedItems = draftKitItems) {
+  const container = byId("kit-product-picker");
+  if (!container) return;
+  const editingId = byId("p-id")?.value || "";
+  const available = products.filter(product => product.id !== editingId);
+  if (!available.length) { container.innerHTML = '<div class="empty">Cadastre pelo menos um produto na aba Produtos antes de montar um kit.</div>'; return; }
+  const selected = new Map((selectedItems || []).map(item => [item.productId, Number(item.qty) || 1]));
+  container.innerHTML = available.map(product => {
+    const qty = selected.get(product.id) || 1;
+    const checked = selected.has(product.id);
+    const image = productImages(product)[0];
+    return `<label style="display:flex;align-items:center;gap:12px;padding:11px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--bg-soft)">
+      <input type="checkbox" class="kit-product-check" data-product-id="${esc(product.id)}" ${checked ? "checked" : ""} style="width:18px;height:18px;flex:0 0 auto">
+      <span style="width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--bg);display:grid;place-items:center;flex:0 0 auto">${image ? `<img src="${esc(image)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "📦"}</span>
+      <span style="flex:1;min-width:0"><strong style="display:block">${esc(product.name)}</strong><small class="muted">${fmt(product.price)}${product.soldOut ? " · Esgotado" : ""}</small></span>
+      <span style="display:flex;align-items:center;gap:5px;font-size:12px">Qtd. <input class="kit-product-qty" data-product-id="${esc(product.id)}" type="number" min="1" max="50" value="${qty}" style="width:62px;padding:7px" ${checked ? "" : "disabled"}></span>
+    </label>`;
+  }).join("");
+  container.querySelectorAll(".kit-product-check").forEach(check => check.addEventListener("change", () => {
+    const qty = container.querySelector(`.kit-product-qty[data-product-id="${CSS.escape(check.dataset.productId)}"]`);
+    if (qty) qty.disabled = !check.checked;
+  }));
+};
+window.continueKitCreation = function () {
+  const container = byId("kit-product-picker");
+  const chosen = [...container.querySelectorAll(".kit-product-check:checked")].map(check => {
+    const product = products.find(item => item.id === check.dataset.productId);
+    const qtyInput = container.querySelector(`.kit-product-qty[data-product-id="${CSS.escape(check.dataset.productId)}"]`);
+    const qty = Number(qtyInput?.value || 1);
+    return product && Number.isInteger(qty) && qty >= 1 && qty <= 50 ? { productId: product.id, name: product.name, qty } : null;
+  });
+  if (!chosen.length || chosen.some(item => !item)) { alert("Selecione pelo menos um produto e confira as quantidades (1 a 50). "); return; }
+  const editingKitId = byId("p-is-kit").checked ? byId("p-id").value : "";
+  resetProductForm();
+  if (editingKitId) byId("p-id").value = editingKitId;
+  draftKitItems = chosen;
+  byId("p-is-kit").checked = true;
+  byId("p-kit-items-summary").innerHTML = draftKitItems.map(item => `${item.qty}× ${esc(item.name)}`).join("<br>");
+  byId("product-form-title").textContent = "Cadastrar novo kit / combo";
+  switchTab("products");
+  window.scrollTo({ top: byId("product-form").offsetTop - 120, behavior: "smooth" });
+  showToast("Produtos do kit selecionados! Agora preencha os dados e o preço.");
+};
+
 window.resetProductForm = function () {
   byId("product-form").reset();
   byId("p-id").value = "";
   pendingImages = [];
-  byId("p-quantity-discounts").value = "";
   byId("p-is-kit").checked = false;
-  byId("p-kit-items").value = "";
+  draftKitItems = [];
+  if (byId("p-kit-items-summary")) byId("p-kit-items-summary").textContent = "Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.";
   renderImagePreviews();
 };
 window.editProduct = function (id) {
@@ -2742,9 +2805,10 @@ window.editProduct = function (id) {
   byId("p-cat").value = product.category || "";
   byId("p-colors").value = product.colors || "";
   byId("p-sizes").value = product.sizes || "";
-  byId("p-quantity-discounts").value = Array.isArray(product.quantityDiscounts) ? product.quantityDiscounts.map(t => `${t.minQty}:${t.percent}`).join(", ") : "";
   byId("p-is-kit").checked = product.isKit === true;
-  byId("p-kit-items").value = Array.isArray(product.kitItems) ? product.kitItems.map(item => `${item.name} x${item.qty}`).join("; ") : "";
+  draftKitItems = Array.isArray(product.kitItems) ? product.kitItems.map(item => ({ productId:item.productId, name:item.name, qty:Number(item.qty)||1 })) : [];
+  if (byId("p-kit-items-summary")) byId("p-kit-items-summary").innerHTML = draftKitItems.length ? draftKitItems.map(item => `${item.qty}× ${esc(item.name)}`).join("<br>") : "Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.";
+  if (product.isKit) renderKitProductPicker(draftKitItems);
   byId("p-shipping-weight").value = product.shippingWeightKg ?? "";
   byId("p-shipping-length").value = product.shippingLengthCm ?? "";
   byId("p-shipping-width").value = product.shippingWidthCm ?? "";
@@ -2769,34 +2833,10 @@ window.saveProduct = async function (event) {
   const category = byId("p-cat").value.trim() || "Geral";
   const colors = byId("p-colors").value.trim();
   const sizes = byId("p-sizes").value.trim();
-  const quantityDiscountText = byId("p-quantity-discounts").value.trim();
   const isKit = byId("p-is-kit").checked;
-  const kitItemsText = byId("p-kit-items").value.trim();
-  let quantityDiscounts = [];
-  try {
-    quantityDiscounts = quantityDiscountText ? quantityDiscountText.split(",").map(part => {
-      const [q,pct] = part.split(":").map(value => Number(value.trim()));
-      if (!Number.isInteger(q) || q < 2 || !Number.isFinite(pct) || pct <= 0 || pct > 80) throw new Error("Use quantidade mínima inteira (a partir de 2) e desconto entre 0 e 80%.");
-      return { minQty:q, percent:pct };
-    }).sort((a,b)=>a.minQty-b.minQty) : [];
-    if (new Set(quantityDiscounts.map(t=>t.minQty)).size !== quantityDiscounts.length) throw new Error("Não repita a mesma quantidade nas faixas de desconto.");
-  } catch(error) { alert(error.message || "Confira as faixas de desconto."); return; }
-  let kitItems = [];
-  if (isKit) {
-    if (!kitItemsText) { alert("Informe os produtos que fazem parte deste kit."); return; }
-    try {
-      kitItems = kitItemsText.split(";").map(part => {
-        const match = part.trim().match(/^(.+?)(?:\s+x\s*(\d+))?$/i);
-        if (!match) throw new Error("Confira a lista de produtos do kit.");
-        const componentName = match[1].trim();
-        const qty = Number(match[2] || 1);
-        const component = products.find(item => item.id !== id && item.name.toLowerCase() === componentName.toLowerCase() && !item.isKit);
-        if (!component) throw new Error(`Não encontrei o produto “${componentName}”. Use o nome exatamente como está cadastrado.`);
-        if (!Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error("A quantidade de cada item do kit deve ficar entre 1 e 50.");
-        return { productId:component.id, name:component.name, qty };
-      });
-    } catch(error) { alert(error.message); return; }
-  }
+  const quantityDiscounts = [];
+  const kitItems = isKit ? draftKitItems.filter(item => products.some(product => product.id === item.productId && product.id !== id)).map(item => ({ productId:item.productId, name:products.find(product => product.id === item.productId).name, qty:Number(item.qty) })) : [];
+  if (isKit && (!kitItems.length || kitItems.some(item => !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 50))) { alert("Volte à aba Fazer um kit e selecione os produtos e quantidades."); return; }
   const shippingWeightKg = Number(byId("p-shipping-weight").value);
   const shippingLengthCm = Number(byId("p-shipping-length").value);
   const shippingWidthCm = Number(byId("p-shipping-width").value);

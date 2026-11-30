@@ -710,7 +710,7 @@ body.dark-theme select:-webkit-autofill {
     <div class="review-upload-field">
       <label for="rev-images">Adicionar fotos do produto (opcional)</label>
       <input type="file" id="rev-images" accept="image/jpeg,image/png,image/webp" multiple onchange="handleReviewImages(event)">
-      <small>Escolha até 3 fotos. Cada imagem pode ter no máximo 5 MB.</small>
+      <small id="rev-image-hint">Escolha até 3 fotos. Cada imagem pode ter no máximo 5 MB.</small>
       <div class="review-image-previews" id="rev-image-previews"></div>
     </div>
     <button class="btn btn-primary" onclick="submitReview()" id="btn-submit-review">Enviar Avaliação</button>
@@ -1090,6 +1090,8 @@ let activeModalPrice = 0;
 let reviewOrderId = null;
 let reviewRating = 5;
 let pendingReviewFiles = [];
+let existingReviewImages = [];
+let reviewEditMode = false;
 let reviewCarouselIndex = 0;
 let reviewCarouselTimer = null;
 let reviewCarouselPaused = false;
@@ -2160,31 +2162,43 @@ function renderTestimonials() {
   updateTestimonialsCarousel();
 }
 
-function clearReviewImages() {
+function clearPendingReviewFiles() {
   pendingReviewFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
   pendingReviewFiles = [];
-  const previews = byId("rev-image-previews");
-  if (previews) previews.innerHTML = "";
   const input = byId("rev-images");
   if (input) input.value = "";
 }
-
+function clearReviewImages() {
+  clearPendingReviewFiles();
+  existingReviewImages = [];
+  const previews = byId("rev-image-previews");
+  if (previews) previews.innerHTML = "";
+}
 function renderReviewImagePreviews() {
   const container = byId("rev-image-previews");
   if (!container) return;
-  container.innerHTML = pendingReviewFiles.map((item, index) =>
-    `<div class="review-image-preview"><img src="${esc(item.previewUrl)}" alt="Prévia da foto ${index + 1}"><button type="button" onclick="removeReviewImage(${index})" aria-label="Remover foto ${index + 1}">×</button></div>`
+  const oldImages = existingReviewImages.map((url, index) =>
+    `<div class="review-image-preview"><img src="${esc(url)}" alt="Foto já enviada ${index + 1}"><button type="button" onclick="removeExistingReviewImage(${index})" aria-label="Remover foto ${index + 1}">×</button></div>`
   ).join("");
+  const newImages = pendingReviewFiles.map((item, index) =>
+    `<div class="review-image-preview"><img src="${esc(item.previewUrl)}" alt="Prévia da nova foto ${index + 1}"><button type="button" onclick="removeReviewImage(${index})" aria-label="Remover nova foto ${index + 1}">×</button></div>`
+  ).join("");
+  container.innerHTML = oldImages + newImages;
+  const remaining = Math.max(0, 3 - existingReviewImages.length - pendingReviewFiles.length);
+  const hint = byId("rev-image-hint");
+  if (hint) hint.textContent = `Até 3 fotos no total. ${remaining} ${remaining === 1 ? "espaço disponível" : "espaços disponíveis"}. Cada imagem pode ter no máximo 5 MB.`;
+  const input = byId("rev-images");
+  if (input) input.disabled = remaining === 0;
 }
-
 window.handleReviewImages = function (event) {
-  clearReviewImages();
+  clearPendingReviewFiles();
   const chosenFiles = Array.from(event.target.files || []);
   const accepted = [];
   const problems = [];
+  const slots = Math.max(0, 3 - existingReviewImages.length);
   for (const file of chosenFiles) {
-    if (accepted.length >= 3) {
-      problems.push("Você pode enviar no máximo 3 fotos por avaliação.");
+    if (accepted.length >= slots) {
+      problems.push("Você pode manter no máximo 3 fotos por avaliação.");
       break;
     }
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
@@ -2203,22 +2217,57 @@ window.handleReviewImages = function (event) {
   else showError("rev-error", "");
   event.target.value = "";
 };
-
 window.removeReviewImage = function (index) {
   const removed = pendingReviewFiles.splice(Number(index), 1)[0];
   if (removed) URL.revokeObjectURL(removed.previewUrl);
   renderReviewImagePreviews();
 };
-
-window.openReviewModal = function (id, displayId) {
+window.removeExistingReviewImage = function (index) {
+  existingReviewImages.splice(Number(index), 1);
+  renderReviewImagePreviews();
+};
+window.openReviewModal = async function (id, displayId) {
+  if (!currentUser) return;
   reviewOrderId = id;
   reviewRating = 5;
+  reviewEditMode = false;
   byId("rev-order-id").textContent = displayId;
   byId("rev-comment").value = "";
   byId("rev-error").textContent = "";
   clearReviewImages();
-  updateStarsUI();
+  byId("btn-submit-review").textContent = "Carregando avaliação...";
+  byId("btn-submit-review").disabled = true;
   byId("review-modal").classList.add("open");
+  try {
+    const existingSnap = await getDoc(doc(db, "reviews", id));
+    if (existingSnap.exists()) {
+      const existing = existingSnap.data();
+      if (existing.userId !== currentUser.uid || existing.orderId !== id) throw new Error("Você não pode editar esta avaliação.");
+      reviewEditMode = true;
+      reviewRating = Math.max(1, Math.min(5, Number(existing.rating) || 5));
+      byId("rev-comment").value = String(existing.comment || "");
+      existingReviewImages = Array.isArray(existing.images) ? existing.images.map(safeImageURL).filter(Boolean).slice(0, 3) : [];
+      byId("btn-submit-review").textContent = "Salvar alterações";
+      const title = byId("review-modal").querySelector("h2");
+      if (title) title.firstChild.textContent = "Editar Avaliação ";
+      const description = byId("review-modal").querySelector(".muted");
+      if (description) description.textContent = "Corrija sua nota, comentário ou fotos. Suas alterações serão atualizadas na loja.";
+      renderReviewImagePreviews();
+    } else {
+      const linkedOrder = myOrders.find(order => order.id === id);
+      if (linkedOrder?.reviewed) throw new Error("Este pedido já foi avaliado, mas não encontramos a avaliação. Entre em contato com a loja.");
+      const title = byId("review-modal").querySelector("h2");
+      if (title) title.firstChild.textContent = "Avaliar Pedido ";
+      const description = byId("review-modal").querySelector(".muted");
+      if (description) description.textContent = "Como foi sua experiência com a peça? Sua opinião é muito importante!";
+      renderReviewImagePreviews();
+    }
+    updateStarsUI();
+  } catch (error) {
+    showError("rev-error", firebaseMessage(error));
+  } finally {
+    byId("btn-submit-review").disabled = false;
+  }
 };
 window.closeReviewModal = function (event) {
   if (event && event.target !== event.currentTarget && !event.target.classList.contains("modal-close")) return;
@@ -2238,59 +2287,77 @@ window.submitReview = async function () {
   const comment = byId("rev-comment").value.trim();
   if (!comment) { showError("rev-error", "Escreva um comentário."); return; }
   if (comment.length > 1500) { showError("rev-error", "A avaliação deve ter até 1.500 caracteres."); return; }
-  if (pendingReviewFiles.length > 3) { showError("rev-error", "Escolha no máximo 3 fotos."); return; }
+  if (existingReviewImages.length + pendingReviewFiles.length > 3) { showError("rev-error", "Escolha no máximo 3 fotos no total."); return; }
   const button = byId("btn-submit-review");
   reviewSubmissionInProgress = true;
   button.disabled = true;
-  button.textContent = "Enviando fotos e avaliação...";
+  button.textContent = reviewEditMode ? "Salvando alterações..." : "Enviando fotos e avaliação...";
   try {
     const orderRef = doc(db, "orders", reviewOrderId);
-    const orderBeforeUpload = await getDoc(orderRef);
-    if (!orderBeforeUpload.exists()) throw new Error("Pedido não encontrado.");
-    const existingOrder = orderBeforeUpload.data();
-    if (existingOrder.userId !== currentUser.uid || existingOrder.status !== "concluido" || existingOrder.reviewed) {
+    const orderSnap = await getDoc(orderRef);
+    if (!orderSnap.exists()) throw new Error("Pedido não encontrado.");
+    const orderData = orderSnap.data();
+    if (orderData.userId !== currentUser.uid || orderData.status !== "concluido") {
       throw new Error("Este pedido não está disponível para avaliação.");
     }
 
     const uploadedImages = [];
     for (const item of pendingReviewFiles) uploadedImages.push(await uploadCloudinaryImage(item.file));
-
+    const allImages = [...existingReviewImages, ...uploadedImages].slice(0, 3);
     const reviewRef = doc(db, "reviews", reviewOrderId);
-    const loyaltyRef = doc(db, "loyalty", currentUser.uid);
-    await runTransaction(db, async transaction => {
-      const orderSnapshot = await transaction.get(orderRef);
-      const loyaltySnapshot = await transaction.get(loyaltyRef);
-      if (!orderSnapshot.exists()) throw new Error("Pedido não encontrado.");
-      const order = orderSnapshot.data();
-      if (order.userId !== currentUser.uid || order.status !== "concluido" || order.reviewed) {
-        throw new Error("Este pedido não está disponível para avaliação.");
+
+    if (reviewEditMode) {
+      const latestReview = await getDoc(reviewRef);
+      if (!latestReview.exists() || latestReview.data().userId !== currentUser.uid) {
+        throw new Error("Não foi possível confirmar que esta avaliação pertence à sua conta.");
       }
-      const currentPoints = loyaltySnapshot.exists() ? Number(loyaltySnapshot.data().points || 0) : 0;
-      transaction.set(reviewRef, {
-        orderId: reviewOrderId,
-        userId: currentUser.uid,
-        name: currentUserProfile?.name || currentUser.displayName || "Cliente",
+      await updateDoc(reviewRef, {
         rating: reviewRating,
         comment,
-        images: uploadedImages,
-        createdAt: serverTimestamp()
-      });
-      transaction.update(orderRef, { reviewed: true });
-      transaction.set(loyaltyRef, {
-        points: currentPoints + 50,
-        lastReviewOrderId: reviewOrderId,
+        images: allImages,
         updatedAt: serverTimestamp()
       });
-    });
-    loyaltyToastSuppressedUntil = Date.now() + 5000;
-    byId("review-modal").classList.remove("open");
-    clearReviewImages();
-    showToast("⭐ Avaliação enviada! Você ganhou 50 pontos PrintLab Rewards!");
+      byId("review-modal").classList.remove("open");
+      clearReviewImages();
+      showToast("Sua avaliação foi atualizada! 💚");
+    } else {
+      if (orderData.reviewed) throw new Error("Este pedido já possui uma avaliação. Use a opção editar.");
+      const loyaltyRef = doc(db, "loyalty", currentUser.uid);
+      await runTransaction(db, async transaction => {
+        const orderSnapshot = await transaction.get(orderRef);
+        const loyaltySnapshot = await transaction.get(loyaltyRef);
+        if (!orderSnapshot.exists()) throw new Error("Pedido não encontrado.");
+        const order = orderSnapshot.data();
+        if (order.userId !== currentUser.uid || order.status !== "concluido" || order.reviewed) {
+          throw new Error("Este pedido não está disponível para avaliação.");
+        }
+        const currentPoints = loyaltySnapshot.exists() ? Number(loyaltySnapshot.data().points || 0) : 0;
+        transaction.set(reviewRef, {
+          orderId: reviewOrderId,
+          userId: currentUser.uid,
+          name: currentUserProfile?.name || currentUser.displayName || "Cliente",
+          rating: reviewRating,
+          comment,
+          images: allImages,
+          createdAt: serverTimestamp()
+        });
+        transaction.update(orderRef, { reviewed: true });
+        transaction.set(loyaltyRef, {
+          points: currentPoints + 50,
+          lastReviewOrderId: reviewOrderId,
+          updatedAt: serverTimestamp()
+        });
+      });
+      loyaltyToastSuppressedUntil = Date.now() + 5000;
+      byId("review-modal").classList.remove("open");
+      clearReviewImages();
+      showToast("⭐ Avaliação enviada! Você ganhou 50 pontos PrintLab Rewards!");
+    }
   } catch (error) { showError("rev-error", firebaseMessage(error)); }
   finally {
     reviewSubmissionInProgress = false;
     button.disabled = false;
-    button.textContent = "Enviar Avaliação";
+    button.textContent = reviewEditMode ? "Salvar alterações" : "Enviar Avaliação";
   }
 };
 
@@ -2385,9 +2452,9 @@ function renderClientOrders() {
     const date = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
     const shippingPending = order.shippingFee === null || order.shippingFee === undefined;
     const total = shippingPending ? `${fmt(order.amountBeforeShipping ?? order.total)} + frete a confirmar` : fmt(order.total);
-    const reviewButton = order.status === "concluido" && !order.reviewed
-      ? `<button class="btn btn-outline btn-sm" style="margin-top:12px;border-color:#F59E0B;color:#B45309" data-review-id="${esc(order.id)}" data-review-number="${esc(order.orderId || order.id)}">⭐ Avaliar pedido</button>`
-      : order.reviewed ? '<div style="font-size:12px;color:var(--green-dark);margin-top:12px;font-weight:600">✓ Avaliado</div>' : "";
+    const reviewButton = order.status === "concluido"
+      ? `<button class="btn btn-outline btn-sm" style="margin-top:12px;border-color:#F59E0B;color:#B45309" data-review-id="${esc(order.id)}" data-review-number="${esc(order.orderId || order.id)}">${order.reviewed ? "✏️ Editar avaliação" : "⭐ Avaliar pedido"}</button>`
+      : "";
     const express = order.isExpress ? '<span class="badge badge-express" style="margin-left:8px">⚡ EXPRESSO</span>' : "";
     const pixPanel = !shippingPending && order.paymentStatus !== "paid"
       ? `<div style="margin-top:14px;padding:14px;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;text-align:left;max-width:320px"><strong style="display:block;color:var(--green-dark);margin-bottom:6px">💚 Pronto para pagar via Pix</strong><div style="font-size:12px;margin-bottom:8px">Chave Pix: <strong>${esc(CONFIG.pixKey)}</strong></div><div style="font-size:13px;margin-bottom:10px">Valor: <strong>${fmt(order.total)}</strong></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" data-copy-order-pix-key>Copiar chave Pix</button><button class="btn btn-outline btn-sm" data-copy-order-pix-total="${Number(order.total).toFixed(2)}">Copiar valor</button></div><p style="font-size:11px;margin:9px 0 0;color:var(--text-muted)">Depois do pagamento, envie o comprovante pelo WhatsApp para a loja.</p></div>`

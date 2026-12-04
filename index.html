@@ -550,6 +550,18 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
 .pl-section-head p { color:var(--muted);font-size:13px;margin:0; }
 .pl-mini-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px; }
 .pl-empty-note { border:1px dashed var(--border);border-radius:14px;padding:18px;color:var(--muted);font-size:13px;text-align:center; }
+
+/* Selos de destaque e animação de adicionar ao carrinho */
+.product-img{position:relative;overflow:hidden}
+.pl-product-labels{position:absolute;left:10px;top:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.pl-product-label{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;color:#fff;font-size:10px;font-weight:900;letter-spacing:.35px;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.pl-product-label.new{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+.pl-product-label.best{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.pl-flying-product{position:fixed;z-index:9999;width:64px;height:64px;object-fit:cover;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.25);pointer-events:none;will-change:transform,opacity;border:2px solid #fff}
+.pl-cart-feedback{position:fixed;right:18px;top:78px;z-index:9998;background:#10251b;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:plFeedbackIn .25s ease both}
+@keyframes plFeedbackIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.pl-flying-product,.pl-cart-feedback{animation:none!important;transition:none!important}}
+
 .pl-share-btn { display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font-weight:700;cursor:pointer; }
 .pl-share-btn:hover { border-color:var(--green);background:var(--green-soft); }
 .pl-promo-alert { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px auto;padding:15px 17px;border:1px solid var(--border);border-radius:16px;background:var(--bg-soft); }
@@ -691,18 +703,6 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
   </section>
 
 
-  <section class="container pl-section fade-in" id="pl-new-arrivals">
-    <div class="pl-section-head"><div><h2>✨ Recém-chegados</h2><p>Confira as novidades da PrintLab 3D.</p></div></div>
-    <div class="pl-mini-grid" id="pl-new-arrivals-grid"><div class="pl-empty-note">Carregando novidades...</div></div>
-  </section>
-  <section class="container pl-section fade-in" id="pl-best-sellers">
-    <div class="pl-section-head"><div><h2>🔥 Mais vendidos</h2><p>Produtos com mais unidades vendidas na loja.</p></div></div>
-    <div class="pl-mini-grid" id="pl-best-sellers-grid"><div class="pl-empty-note">Carregando produtos...</div></div>
-  </section>
-  <section class="container pl-section fade-in hidden" id="pl-recently-viewed">
-    <div class="pl-section-head"><div><h2>👀 Vistos recentemente</h2><p>Continue explorando os produtos que você visitou.</p></div><button class="btn btn-outline btn-sm" type="button" onclick="clearViewedProducts()">Limpar</button></div>
-    <div class="pl-mini-grid" id="pl-recently-viewed-grid"></div>
-  </section>
   <div class="container">
     <div class="pl-promo-alert fade-in">
       <div><strong>🏷️ Quer saber quando houver promoções?</strong><span>Ative os avisos enquanto estiver navegando pela loja.</span></div>
@@ -918,6 +918,7 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
         <button class="tab active" id="client-tab-orders" onclick="switchClientTab('orders')">Meus Pedidos</button>
         <button class="tab" id="client-tab-favorites" onclick="switchClientTab('favorites')">♡ Favoritos</button>
         <button class="tab" id="client-tab-loyalty" onclick="switchClientTab('loyalty')">⭐ Fidelidade</button>
+        <button class="tab" id="client-tab-viewed" onclick="switchClientTab('viewed')">👀 Vistos recentemente</button>
         <button class="tab" id="client-tab-edit" onclick="switchClientTab('edit')">Editar Perfil</button>
       </div>
       <section id="client-content-orders"><div id="client-orders-list"></div></section>
@@ -927,6 +928,10 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
       </section>
       <section id="client-content-loyalty" class="hidden">
         <div id="loyalty-card" class="card" style="max-width:680px;margin:0 auto"></div>
+      </section>
+      <section id="client-content-viewed" class="hidden">
+        <div class="section-head" style="margin:0 0 18px"><div><h3>Produtos vistos recentemente</h3><p class="muted">Continue de onde parou na loja.</p></div><button class="btn btn-outline btn-sm" type="button" onclick="clearViewedProducts()">Limpar histórico</button></div>
+        <div id="client-viewed-grid" class="product-grid"></div>
       </section>
       <section id="client-content-edit" class="hidden">
         <div class="card" style="max-width: 600px; margin: 0 auto;">
@@ -1425,13 +1430,14 @@ window.switchAuthTab = function (tab) {
   byId("form-register").classList.toggle("hidden", tab !== "register");
 };
 window.switchClientTab = function (tab) {
-  ["orders", "favorites", "loyalty", "edit"].forEach(name => {
+  ["orders", "favorites", "loyalty", "viewed", "edit"].forEach(name => {
     byId(`client-tab-${name}`).classList.toggle("active", tab === name);
     byId(`client-content-${name}`).classList.toggle("hidden", tab !== name);
   });
   if (tab === "edit") populateEditForm();
   if (tab === "loyalty") renderLoyalty();
   if (tab === "favorites") renderFavorites();
+  if (tab === "viewed") renderRecentlyViewed(true);
 };
 
 // Favorites
@@ -1812,6 +1818,26 @@ function renderCategories() {
   }));
 }
 window.setFilter = function (category) { currentFilter = category; renderCategories(); renderProducts(); };
+function productCreatedTime(product) {
+  const value = product?.createdAt;
+  if (value?.toMillis) return value.toMillis();
+  if (value?.seconds) return Number(value.seconds) * 1000;
+  if (typeof value === "number") return value < 1e12 ? value * 1000 : value;
+  const parsed = value ? Date.parse(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+function isNewProduct(product) {
+  const created = productCreatedTime(product);
+  return created > 0 && Date.now() - created <= 30 * 24 * 60 * 60 * 1000;
+}
+function isBestSellerProduct(product) {
+  return Number(product?.soldCount || 0) > 0 && getBestSellerIds().has(String(product.id));
+}
+function getBestSellerIds() {
+  return new Set(products.filter(p => Number(p.soldCount || 0) > 0)
+    .sort((a,b) => Number(b.soldCount || 0) - Number(a.soldCount || 0))
+    .slice(0, 4).map(p => String(p.id)));
+}
 function productCardsHTML(visible) {
   if (!visible.length) return '<div class="empty">Nenhum produto favorito por enquanto.</div>';
   return visible.map(product => {
@@ -1826,6 +1852,7 @@ function productCardsHTML(visible) {
     const ratingHTML = rating.count ? `<div class="product-rating-line"><span class="product-rating-stars">${'★'.repeat(Math.round(rating.average))}${'☆'.repeat(5-Math.round(rating.average))}</span><strong>${rating.average.toFixed(1).replace('.',',')}</strong><span>(${rating.count} ${rating.count===1?'avaliação':'avaliações'})</span></div>` : `<div class="product-rating-line"><span class="product-rating-stars">☆☆☆☆☆</span><span>Seja o primeiro a avaliar</span></div>`;
     return `<article class="product-card fade-in" data-open-product="${id}">
       <div class="product-img">${stock.soldOut ? '<div class="badge-sold-out">Esgotado</div>' : ""}
+        <div class="pl-product-labels">${isNewProduct(product) ? '<span class="pl-product-label new">✨ Novidade</span>' : ""}${isBestSellerProduct(product) ? '<span class="pl-product-label best">🔥 Mais vendido</span>' : ""}</div>
         <button type="button" class="btn-fav ${heart}" data-fav-id="${id}" title="Favoritar" aria-label="Favoritar ${esc(product.name)}">${heartSVG()}</button>
         ${cover ? `<img src="${esc(cover)}" alt="${esc(product.name)}" loading="lazy" style="${stock.soldOut ? "opacity:.6" : ""}">` : placeholderHTML()}
       </div>
@@ -1841,7 +1868,7 @@ function bindProductCards(grid) {
   grid.querySelectorAll("[data-open-product]").forEach(card => card.addEventListener("click", () => openModal(card.dataset.openProduct)));
   grid.querySelectorAll("[data-fav-id]").forEach(button => button.addEventListener("click", event => toggleFav(button.dataset.favId, event)));
   grid.querySelectorAll("[data-choose-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); openModal(button.dataset.chooseId); }));
-  grid.querySelectorAll("[data-add-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); addToCart(button.dataset.addId); }));
+  grid.querySelectorAll("[data-add-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); addToCart(button.dataset.addId, null, null, null, button); }));
 }
 function renderProducts() {
   const grid = byId("product-grid");
@@ -1944,7 +1971,7 @@ window.addToCartFromModal = function () {
   if (!activeModalProductId) return;
   const product = products.find(item => item.id === activeModalProductId);
   if (!product || productStockState(product).soldOut) return;
-  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice);
+  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"));
   byId("product-modal").classList.remove("open");
 };
 
@@ -2047,7 +2074,29 @@ function cartLineTotals(item) {
 }
 function cartQuantityDiscountTotal() { return roundMoney(cart.reduce((sum,item) => sum + cartLineTotals(item).discount, 0)); }
 function cartTotal() { return roundMoney(cart.reduce((sum, item) => sum + cartLineTotals(item).total, 0)); }
-window.addToCart = function (id, color = null, size = null, price = null) {
+function animateProductToCart(sourceElement) {
+  const cartButton = byId("cart-btn-header");
+  if (!cartButton) return;
+  const source = sourceElement?.tagName === "IMG" ? sourceElement : sourceElement?.closest(".product-card")?.querySelector(".product-img img");
+  if (!source || !source.getBoundingClientRect) return;
+  const from = source.getBoundingClientRect();
+  const to = cartButton.getBoundingClientRect();
+  const flyer = document.createElement("img");
+  flyer.src = source.currentSrc || source.src;
+  flyer.className = "pl-flying-product";
+  flyer.style.left = `${from.left + from.width/2 - 32}px`;
+  flyer.style.top = `${from.top + from.height/2 - 32}px`;
+  document.body.appendChild(flyer);
+  const dx = to.left + to.width/2 - (from.left + from.width/2);
+  const dy = to.top + to.height/2 - (from.top + from.height/2);
+  const animation = flyer.animate([
+    { transform:"translate(0,0) scale(1) rotate(0deg)", opacity:1 },
+    { transform:`translate(${dx * .55}px,${dy * .35 - 55}px) scale(.72) rotate(12deg)`, opacity:1, offset:.58 },
+    { transform:`translate(${dx}px,${dy}px) scale(.12) rotate(24deg)`, opacity:.15 }
+  ], { duration:620, easing:"cubic-bezier(.22,.75,.25,1)" });
+  animation.onfinish = () => flyer.remove();
+}
+window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null) {
   const product = products.find(item => item.id === id);
   if (!product || productStockState(product).soldOut) return;
   const chosenPrice = price === null || price === undefined ? Number(product.price) : Number(price);
@@ -2061,11 +2110,13 @@ window.addToCart = function (id, color = null, size = null, price = null) {
     if (stockLimit < 1) { showToast("Este produto está esgotado."); return; }
     cart.push({ id, color, size, price: chosenPrice, qty: 1 });
   }
-  saveCart(); renderCart(); openCart();
+  saveCart(); renderCart();
+  animateProductToCart(sourceElement || byId("modal-main-img"));
   showToast(`${product.name} adicionado ao carrinho!`);
   if (navigator.vibrate) navigator.vibrate(35);
-  byId("cart-btn-header").classList.add("cart-bump");
-  window.setTimeout(() => byId("cart-btn-header").classList.remove("cart-bump"), 300);
+  const cartButton = byId("cart-btn-header");
+  cartButton?.classList.add("cart-bump");
+  window.setTimeout(() => cartButton?.classList.remove("cart-bump"), 350);
 };
 window.incQty = function (index) { if (cart[index]) { const product=products.find(p=>p.id===cart[index].id);const limit=product&&product.stockQuantity!==null&&product.stockQuantity!==undefined&&product.stockQuantity!==""?Number(product.stockQuantity):50;if(Number(cart[index].qty)>=limit){showToast("Você já adicionou todas as unidades disponíveis.");return;}cart[index].qty = Math.min(50, Number(cart[index].qty) + 1); saveCart(); renderCart(); } };
 window.decQty = function (index) { if (!cart[index]) return; cart[index].qty -= 1; if (cart[index].qty <= 0) cart.splice(index, 1); saveCart(); renderCart(); };
@@ -3365,42 +3416,24 @@ function getViewedProductIds() {
 function saveViewedProduct(id) {
   const ids = [String(id), ...getViewedProductIds().filter(item => String(item) !== String(id))].slice(0, 8);
   saveJSON(PL_VIEWED_KEY, ids);
-  renderRecentlyViewed();
+  if (!byId("client-content-viewed")?.classList.contains("hidden")) renderRecentlyViewed(true);
 }
 window.clearViewedProducts = function() {
   saveJSON(PL_VIEWED_KEY, []);
-  renderRecentlyViewed();
+  renderRecentlyViewed(true);
   showToast("Histórico de visualização limpo.");
 };
-function renderRecentlyViewed() {
-  const section = byId("pl-recently-viewed");
-  const grid = byId("pl-recently-viewed-grid");
-  if (!section || !grid) return;
+function renderRecentlyViewed(inProfile = false) {
+  const grid = byId("client-viewed-grid");
+  if (!grid || !inProfile) return;
   const ids = getViewedProductIds();
   const viewed = ids.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
-  section.classList.toggle("hidden", !viewed.length);
-  grid.innerHTML = viewed.length ? productCardsHTML(viewed) : "";
+  grid.innerHTML = viewed.length ? productCardsHTML(viewed) : '<div class="empty">Você ainda não visualizou produtos. Explore a loja e eles aparecerão aqui.</div>';
   if (viewed.length) bindProductCards(grid);
 }
 function renderDiscoverySections() {
-  const newestGrid = byId("pl-new-arrivals-grid");
-  const popularGrid = byId("pl-best-sellers-grid");
-  if (!newestGrid || !popularGrid) return;
-  const byNewest = [...products].sort((a,b) => {
-    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds || 0) * 1000;
-    const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds || 0) * 1000;
-    return tb - ta;
-  }).slice(0, 4);
-  newestGrid.innerHTML = byNewest.length ? productCardsHTML(byNewest) : '<div class="pl-empty-note">As novidades aparecerão aqui em breve.</div>';
-  if (byNewest.length) bindProductCards(newestGrid);
-
-  const featured = [...products].filter(p => !productStockState(p).soldOut)
-    .sort((a,b) => (Number(b.soldCount)||0) - (Number(a.soldCount)||0) ||
-      (productReviewStats(b.id).count - productReviewStats(a.id).count))
-    .slice(0, 4);
-  popularGrid.innerHTML = featured.length ? productCardsHTML(featured) : '<div class="pl-empty-note">Os mais vendidos aparecerão aqui.</div>';
-  if (featured.length) bindProductCards(popularGrid);
-  renderRecentlyViewed();
+  // Os destaques agora são selos nos próprios cards; não há vitrines duplicadas na página inicial.
+  getBestSellerIds();
 }
 window.shareActiveProduct = async function() {
   const product = products.find(p => String(p.id) === String(activeModalProductId));

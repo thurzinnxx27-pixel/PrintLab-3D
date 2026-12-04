@@ -60,7 +60,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--text);ba
 .icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--border);background:var(--bg);cursor:pointer;color:var(--muted);transition:.2s;font-size:14px}
 .icon-btn:hover{background:var(--bg-soft);color:var(--text)}
 .icon-btn.danger:hover{background:#FEECEC;color:var(--danger);border-color:#F8C9CA}
-.site-header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border); transition: background-color 0.3s;}
+.site-header{position:relative;top:auto;z-index:60;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border); transition: background-color 0.3s;}
 .header-inner{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:17px;letter-spacing:-.02em}
 .brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;box-shadow:0 4px 12px rgba(0,174,66,.3)}
@@ -580,6 +580,35 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
 @media(max-width:640px){.pl-footer-inner{grid-template-columns:1fr 1fr;gap:20px}.pl-footer-inner>div:first-child{grid-column:1/-1}.pl-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pl-section{margin-top:30px}.pl-promo-alert{align-items:flex-start;flex-direction:column}.pl-promo-alert button{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Ajustes de navegação, layout por dispositivo e abas do perfil */
+.layout-toggle{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--bg);color:var(--text);font-size:17px;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.layout-toggle:hover{transform:translateY(-1px);background:var(--bg-soft);border-color:var(--green)}
+.site-header{position:relative!important;top:auto!important}
+.tabs{display:flex;gap:8px;align-items:stretch;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tabs .tab{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.25;padding:11px 9px}
+#view-account .container,#view-admin .container{min-width:0}
+.modal-content.pl-product-changed{animation:plProductChanged .38s ease}
+@keyframes plProductChanged{0%{opacity:.72;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+  .header-inner{padding:10px 12px;gap:7px;flex-wrap:nowrap}
+  .brand{gap:6px;font-size:14px;min-width:0}
+  .brand-mark{width:32px;height:32px;flex:0 0 32px}
+  .nav{gap:4px;min-width:0}
+  .nav-link{font-size:13px;padding:8px 8px}
+  .theme-toggle,.layout-toggle{width:34px;height:34px;flex:0 0 34px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;padding:5px 0 12px}
+  .tabs .tab{width:100%;min-width:0;min-height:58px;padding:8px 5px;font-size:12px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+  #view-account .admin-wrap{padding-left:14px;padding-right:14px}
+  .pl-footer{margin-top:28px}
+}
+body[data-layout-mode="mobile"] .container{max-width:720px}
+body[data-layout-mode="desktop"] .container{max-width:1200px}
+body[data-layout-mode="mobile"] .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible}
+body[data-layout-mode="mobile"] .tabs .tab{min-width:0;white-space:normal;padding:8px 5px;font-size:12px;min-height:58px}
+body[data-layout-mode="desktop"] .tabs{display:flex;overflow-x:visible}
+body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -604,6 +633,7 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
       
       <!-- Botão Dark Mode -->
       <button type="button" class="theme-toggle" id="theme-toggle" onclick="toggleTheme(event)" aria-label="Alternar entre tema claro e escuro" title="Alternar Tema">🌙</button>
+      <button type="button" class="layout-toggle" id="layout-toggle" onclick="cycleLayoutMode()" aria-label="Alternar modo de visualização" title="Modo automático">📱</button>
 
       <button class="nav-link" id="nav-login-btn" onclick="showView('account')">Entrar</button>
 
@@ -767,16 +797,7 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
 </main>
 
 
-<footer class="pl-footer">
-  <div class="container">
-    <div class="pl-footer-inner">
-      <div><h3>PrintLab 3D</h3><p>Ideias que ganham forma. Peças impressas em 3D com cuidado, criatividade e atenção aos detalhes.</p><p>Produção em PLA, respeitando as dimensões de impressão disponíveis.</p></div>
-      <div><h4>Atendimento</h4><a href="#" onclick="showView('store');document.getElementById('produtos').scrollIntoView({behavior:'smooth'});return false;">Nossos produtos</a><a href="#" onclick="showView('account');return false;">Minha conta e pedidos</a><a href="https://makerworld.com/pt" target="_blank" rel="noopener noreferrer">MakerWorld</a></div>
-      <div><h4>Fale com a gente</h4><a class="pl-footer-whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp da loja</a><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Voltar ao topo ↑</a><p>Pagamento via Pix após confirmação do frete.</p></div>
-    </div>
-    <div class="pl-footer-bottom">© <span id="pl-footer-year"></span> PrintLab 3D. Feito com criatividade e impressão 3D.</div>
-  </div>
-</footer>
+
 
 <div class="modal-overlay" id="product-modal" onclick="closeModal(event)">
   <div class="modal-content" onclick="event.stopPropagation()">
@@ -1086,6 +1107,18 @@ body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
     </div>
   </div>
 </main>
+
+<footer class="pl-footer">
+  <div class="container">
+    <div class="pl-footer-inner">
+      <div><h3>PrintLab 3D</h3><p>Ideias que ganham forma. Peças impressas em 3D com cuidado, criatividade e atenção aos detalhes.</p><p>Produção em PLA, respeitando as dimensões de impressão disponíveis.</p></div>
+      <div><h4>Atendimento</h4><a href="#" onclick="showView('store');document.getElementById('produtos').scrollIntoView({behavior:'smooth'});return false;">Nossos produtos</a><a href="#" onclick="showView('account');return false;">Minha conta e pedidos</a><a href="https://makerworld.com/pt" target="_blank" rel="noopener noreferrer">MakerWorld</a></div>
+      <div><h4>Fale com a gente</h4><a class="pl-footer-whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp da loja</a><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Voltar ao topo ↑</a><p>Pagamento via Pix após confirmação do frete.</p></div>
+    </div>
+    <div class="pl-footer-bottom">© <span id="pl-footer-year"></span> PrintLab 3D. Feito com criatividade e impressão 3D.</div>
+  </div>
+</footer>
+
 
 <footer class="site-footer">
   <strong data-store-name>PrintLab 3D</strong> · Impressão 3D sob medida<br>
@@ -1961,6 +1994,13 @@ window.openModal = function (id) {
   renderProductReviewsInModal(product);
   renderRelatedProductsInModal(product);
   byId("product-modal").classList.add("open");
+  const modalContent=byId("product-modal").querySelector(".modal-content");
+  if(modalContent){
+    modalContent.scrollTo({top:0,behavior:"smooth"});
+    modalContent.classList.remove("pl-product-changed");
+    void modalContent.offsetWidth;
+    modalContent.classList.add("pl-product-changed");
+  }
 };
 window.closeModal = function (event) {
   if (event && event.target !== event.currentTarget && !event.target.classList.contains("modal-close")) return;
@@ -3496,6 +3536,35 @@ function openProductFromSharedLink() {
   const id = new URLSearchParams(window.location.search).get("produto");
   if (id && products.some(p => String(p.id) === String(id))) openModal(id);
 }
+const PL_LAYOUT_MODE_KEY = "pl_layout_mode_v1";
+function getPreferredLayoutMode(){
+  const saved=localStorage.getItem(PL_LAYOUT_MODE_KEY);
+  return ["auto","mobile","desktop"].includes(saved)?saved:"auto";
+}
+function applyLayoutMode(){
+  const mode=getPreferredLayoutMode();
+  const detected=window.matchMedia("(max-width: 700px), (pointer: coarse)").matches?"mobile":"desktop";
+  const effective=mode==="auto"?detected:mode;
+  document.body.dataset.layoutMode=effective;
+  const button=byId("layout-toggle");
+  if(button){
+    button.textContent=mode==="auto"?(detected==="mobile"?"📱":"🖥️"):mode==="mobile"?"📱":"🖥️";
+    const label=mode==="auto"?`Automático (${detected==="mobile"?"celular":"computador"})`:mode==="mobile"?"Modo celular":"Modo computador";
+    button.title=label+" · toque para alternar";
+    button.setAttribute("aria-label",label+". Toque para alternar o modo de visualização.");
+  }
+}
+window.cycleLayoutMode=function(){
+  const modes=["auto","mobile","desktop"];
+  const current=getPreferredLayoutMode();
+  const next=modes[(modes.indexOf(current)+1)%modes.length];
+  localStorage.setItem(PL_LAYOUT_MODE_KEY,next);
+  applyLayoutMode();
+  const labels={auto:"Layout automático ativado",mobile:"Modo celular ativado",desktop:"Modo computador ativado"};
+  showToast(labels[next]);
+};
+window.addEventListener("resize",()=>{if(getPreferredLayoutMode()==="auto")applyLayoutMode();},{passive:true});
+
 function initEnhancedFooter() {
   const year = byId("pl-footer-year");
   if (year) year.textContent = new Date().getFullYear();
@@ -3508,6 +3577,7 @@ function initEnhancedFooter() {
 
 function init() {
   loadTheme();
+  applyLayoutMode();
   document.title = `${CONFIG.storeName} — Impressão 3D sob medida`;
   document.querySelectorAll("[data-store-name]").forEach(element => element.textContent = CONFIG.storeName);
   const whatsappButton = document.querySelector(".wa-float");

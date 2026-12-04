@@ -529,6 +529,45 @@ body.dark-theme select:-webkit-autofill {
 .admin-review-row{padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px}
 .admin-review-row:last-child{border-bottom:0}
 @media(max-width:700px){.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-card .product-info{padding:13px}.product-card .product-info h3{font-size:14px}.product-card .price{font-size:17px}}
+
+/* PrintLab 3D — experiência visual aprimorada */
+html { scroll-behavior:smooth; }
+body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
+  transition: background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.product-card { transform:translateY(0); transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s; will-change:transform; }
+.product-card:hover { transform:translateY(-6px); box-shadow:0 16px 34px rgba(0,0,0,.11); border-color:rgba(34,197,94,.42); }
+.product-card .product-img img { transition:transform .45s cubic-bezier(.2,.8,.2,1); }
+.product-card:hover .product-img img { transform:scale(1.045); }
+.product-card .btn { transition:transform .18s ease,box-shadow .18s ease,background .18s ease; }
+.product-card .btn:active { transform:scale(.96); }
+.fade-in { transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1); }
+.cart-bump { animation:plCartBump .32s ease; }
+@keyframes plCartBump { 0%,100%{transform:scale(1)} 45%{transform:scale(1.16)} }
+.pl-section { margin:42px auto 0; }
+.pl-section-head { display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:17px; }
+.pl-section-head h2 { font-size:clamp(21px,3vw,28px);margin:0 0 5px;letter-spacing:-.5px; }
+.pl-section-head p { color:var(--muted);font-size:13px;margin:0; }
+.pl-mini-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px; }
+.pl-empty-note { border:1px dashed var(--border);border-radius:14px;padding:18px;color:var(--muted);font-size:13px;text-align:center; }
+.pl-share-btn { display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font-weight:700;cursor:pointer; }
+.pl-share-btn:hover { border-color:var(--green);background:var(--green-soft); }
+.pl-promo-alert { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px auto;padding:15px 17px;border:1px solid var(--border);border-radius:16px;background:var(--bg-soft); }
+.pl-promo-alert strong { display:block;font-size:14px; }
+.pl-promo-alert span { color:var(--muted);font-size:12px; }
+.pl-promo-alert button { border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:white;font-weight:800;white-space:nowrap;cursor:pointer; }
+.pl-promo-alert button.active { background:#64748b; }
+.pl-footer { margin-top:64px;background:#10251b;color:#eaf5ed;padding:42px 0 20px; }
+.pl-footer-inner { display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:28px; }
+.pl-footer h3,.pl-footer h4 { color:#fff;margin:0 0 12px; }
+.pl-footer p,.pl-footer a { color:#c4d8ca;font-size:13px;line-height:1.7; }
+.pl-footer a { display:block;text-decoration:none;margin:5px 0; }
+.pl-footer a:hover { color:#65e39a; }
+.pl-footer-bottom { border-top:1px solid rgba(255,255,255,.14);margin-top:26px;padding-top:16px;text-align:center;color:#a9c2b1;font-size:11px; }
+.pl-order-heading { font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 5px; }
+@media(max-width:640px){.pl-footer-inner{grid-template-columns:1fr 1fr;gap:20px}.pl-footer-inner>div:first-child{grid-column:1/-1}.pl-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pl-section{margin-top:30px}.pl-promo-alert{align-items:flex-start;flex-direction:column}.pl-promo-alert button{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -651,6 +690,26 @@ body.dark-theme select:-webkit-autofill {
     </div>
   </section>
 
+
+  <section class="container pl-section fade-in" id="pl-new-arrivals">
+    <div class="pl-section-head"><div><h2>✨ Recém-chegados</h2><p>Confira as novidades da PrintLab 3D.</p></div></div>
+    <div class="pl-mini-grid" id="pl-new-arrivals-grid"><div class="pl-empty-note">Carregando novidades...</div></div>
+  </section>
+  <section class="container pl-section fade-in" id="pl-best-sellers">
+    <div class="pl-section-head"><div><h2>🔥 Mais vendidos</h2><p>Produtos com mais unidades vendidas na loja.</p></div></div>
+    <div class="pl-mini-grid" id="pl-best-sellers-grid"><div class="pl-empty-note">Carregando produtos...</div></div>
+  </section>
+  <section class="container pl-section fade-in hidden" id="pl-recently-viewed">
+    <div class="pl-section-head"><div><h2>👀 Vistos recentemente</h2><p>Continue explorando os produtos que você visitou.</p></div><button class="btn btn-outline btn-sm" type="button" onclick="clearViewedProducts()">Limpar</button></div>
+    <div class="pl-mini-grid" id="pl-recently-viewed-grid"></div>
+  </section>
+  <div class="container">
+    <div class="pl-promo-alert fade-in">
+      <div><strong>🏷️ Quer saber quando houver promoções?</strong><span>Ative os avisos enquanto estiver navegando pela loja.</span></div>
+      <button id="pl-promo-subscribe" type="button" onclick="togglePromotionAlerts()">Ativar avisos</button>
+    </div>
+  </div>
+
   <div class="container" id="produtos">
     <div class="a1-warning fade-in" style="margin-top: 64px;">
       <div class="a1-warning-icon">⚠️</div>
@@ -707,6 +766,18 @@ body.dark-theme select:-webkit-autofill {
   </div>
 </main>
 
+
+<footer class="pl-footer">
+  <div class="container">
+    <div class="pl-footer-inner">
+      <div><h3>PrintLab 3D</h3><p>Ideias que ganham forma. Peças impressas em 3D com cuidado, criatividade e atenção aos detalhes.</p><p>Produção em PLA, respeitando as dimensões de impressão disponíveis.</p></div>
+      <div><h4>Atendimento</h4><a href="#" onclick="showView('store');document.getElementById('produtos').scrollIntoView({behavior:'smooth'});return false;">Nossos produtos</a><a href="#" onclick="showView('account');return false;">Minha conta e pedidos</a><a href="https://makerworld.com/pt" target="_blank" rel="noopener noreferrer">MakerWorld</a></div>
+      <div><h4>Fale com a gente</h4><a class="pl-footer-whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp da loja</a><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Voltar ao topo ↑</a><p>Pagamento via Pix após confirmação do frete.</p></div>
+    </div>
+    <div class="pl-footer-bottom">© <span id="pl-footer-year"></span> PrintLab 3D. Feito com criatividade e impressão 3D.</div>
+  </div>
+</footer>
+
 <div class="modal-overlay" id="product-modal" onclick="closeModal(event)">
   <div class="modal-content" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModal(event)">✕</button>
@@ -735,6 +806,7 @@ body.dark-theme select:-webkit-autofill {
       
       <!-- Botões de Ação no Modal -->
       <button class="btn btn-primary w-full" id="modal-add-btn" onclick="addToCartFromModal()" style="padding: 14px; font-size: 16px;">Adicionar ao Carrinho</button>
+      <button class="pl-share-btn" type="button" onclick="shareActiveProduct()">↗ Compartilhar produto</button>
       <a href="#" id="modal-wa-btn" target="_blank" class="btn btn-outline w-full" style="margin-top:10px; color:#25D366; border-color:#25D366;">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
         Dúvidas? Chame no WhatsApp
@@ -1327,6 +1399,8 @@ window.maskCEP = function (input) {
 
 // Navigation and user menu
 window.showView = function (name) {
+  document.body.classList.add("pl-view-changing");
+  window.setTimeout(() => document.body.classList.remove("pl-view-changing"), 260);
   byId("view-store").classList.toggle("hidden", name !== "store");
   byId("view-account").classList.toggle("hidden", name !== "account");
   byId("view-admin").classList.toggle("hidden", name !== "admin");
@@ -1774,6 +1848,7 @@ function renderProducts() {
   const visible = currentFilter === "Todos" ? products : products.filter(product => product.category === currentFilter);
   grid.innerHTML = visible.length ? productCardsHTML(visible) : '<div class="empty">Nenhum produto cadastrado nesta categoria.</div>';
   bindProductCards(grid);
+  renderDiscoverySections();
   initScrollAnimations();
 }
 function renderFavorites() {
@@ -1791,6 +1866,7 @@ window.openModal = function (id) {
   const product = products.find(item => item.id === id);
   if (!product) return;
   activeModalProductId = id;
+  saveViewedProduct(id);
   activeModalColor = null;
   activeModalSize = null;
   activeModalPrice = Number(product.price) || 0;
@@ -1986,6 +2062,7 @@ window.addToCart = function (id, color = null, size = null, price = null) {
     cart.push({ id, color, size, price: chosenPrice, qty: 1 });
   }
   saveCart(); renderCart(); openCart();
+  showToast(`${product.name} adicionado ao carrinho!`);
   if (navigator.vibrate) navigator.vibrate(35);
   byId("cart-btn-header").classList.add("cart-bump");
   window.setTimeout(() => byId("cart-btn-header").classList.remove("cart-bump"), 300);
@@ -2723,7 +2800,7 @@ function renderClientOrders() {
     const pixPanel = !shippingPending && order.paymentStatus !== "paid"
       ? `<div style="margin-top:14px;padding:14px;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;text-align:left;max-width:320px"><strong style="display:block;color:var(--green-dark);margin-bottom:6px">💚 Pronto para pagar via Pix</strong><div style="font-size:12px;margin-bottom:8px">Chave Pix: <strong>${esc(CONFIG.pixKey)}</strong></div><div style="font-size:13px;margin-bottom:10px">Valor: <strong>${fmt(order.total)}</strong></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" data-copy-order-pix-key>Copiar chave Pix</button><button class="btn btn-outline btn-sm" data-copy-order-pix-total="${Number(order.total).toFixed(2)}">Copiar valor</button></div><p style="font-size:11px;margin:9px 0 0;color:var(--text-muted)">Depois do pagamento, envie o comprovante pelo WhatsApp para a loja.</p></div>`
       : order.paymentStatus === "paid" ? '<div style="margin-top:12px;color:var(--green-dark);font-size:12px;font-weight:700">✓ Pagamento confirmado</div>' : "";
-    return `<div class="client-order"><div class="client-order-info"><h4>Pedido ${esc(order.orderId || order.id)} ${express}</h4><p>Realizado em ${date}</p><div class="status-line"><span class="status-dot" style="background:${status.text}"></span><span class="badge" style="background:${status.color};color:${status.text}">${status.label}</span></div>${orderTimelineHTML(order)}${reviewButton}</div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end"><strong style="display:block;font-size:16px;margin-bottom:8px">${total}</strong><button class="btn-buy-again" data-buy-again-id="${esc(order.id)}">Comprar novamente</button>${pixPanel}</div></div>`;
+    return `<div class="client-order"><div class="client-order-info"><h4>Pedido ${esc(order.orderId || order.id)} ${express}</h4><p>Realizado em ${date}</p><div class="status-line"><span class="status-dot" style="background:${status.text}"></span><span class="badge" style="background:${status.color};color:${status.text}">${status.label}</span></div><div class="pl-order-heading">Acompanhamento do pedido</div>${orderTimelineHTML(order)}${reviewButton}</div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end"><strong style="display:block;font-size:16px;margin-bottom:8px">${total}</strong><button class="btn-buy-again" data-buy-again-id="${esc(order.id)}">Comprar novamente</button>${pixPanel}</div></div>`;
   }).join("");
   list.querySelectorAll("[data-review-id]").forEach(button => button.addEventListener("click", () => openReviewModal(button.dataset.reviewId, button.dataset.reviewNumber)));
   list.querySelectorAll("[data-buy-again-id]").forEach(button => button.addEventListener("click", () => window.buyAgain(button.dataset.buyAgainId)));
@@ -2747,7 +2824,7 @@ function subscribeProducts() {
   if (unsubProducts) unsubProducts();
   unsubProducts = onSnapshot(collection(db, "products"), snapshot => {
     products = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    renderCategories(); renderProducts(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
+    renderCategories(); renderProducts(); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
   }, error => {
     console.error("Erro ao carregar produtos:", error);
     showToast("Não foi possível carregar os produtos.");
@@ -3042,10 +3119,16 @@ window.confirmPayment = async function (id) {
         updatedAt: serverTimestamp()
       }, { merge: true });
       stockSnapshots.forEach((snapshot,index)=>{
-        if(!snapshot.exists())return;const data=snapshot.data();
-        if(data.stockQuantity===null||data.stockQuantity===undefined||data.stockQuantity==='')return;
-        const remaining=Math.max(0,Number(data.stockQuantity)-(qtyByProduct.get(stockRefs[index].id)||0));
-        transaction.update(stockRefs[index],{stockQuantity:remaining,soldOut:remaining===0 || data.soldOut===true,updatedAt:serverTimestamp()});
+        if(!snapshot.exists())return;
+        const data=snapshot.data();
+        const soldQty=qtyByProduct.get(stockRefs[index].id)||0;
+        const updateData={soldCount:(Number(data.soldCount)||0)+soldQty,updatedAt:serverTimestamp()};
+        if(data.stockQuantity!==null&&data.stockQuantity!==undefined&&data.stockQuantity!==''){
+          const remaining=Math.max(0,Number(data.stockQuantity)-soldQty);
+          updateData.stockQuantity=remaining;
+          updateData.soldOut=remaining===0 || data.soldOut===true;
+        }
+        transaction.update(stockRefs[index],updateData);
       });
     });
     showToast("Pagamento confirmado! Os pontos da compra foram adicionados ao cliente.");
@@ -3269,6 +3352,127 @@ function initScrollAnimations() {
   document.querySelectorAll(".fade-in:not(.visible)").forEach(element => observer.observe(element));
 }
 
+
+// Recursos de experiência: histórico local, compartilhamento, novidades e alertas de promoção.
+const PL_VIEWED_KEY = "pl_recently_viewed_v1";
+const PL_PROMO_ALERT_KEY = "pl_promo_alerts_v1";
+const PL_SEEN_PROMOS_KEY = "pl_seen_promos_v1";
+
+function getViewedProductIds() {
+  const ids = readJSON(PL_VIEWED_KEY, []);
+  return Array.isArray(ids) ? ids.filter(Boolean).slice(0, 12) : [];
+}
+function saveViewedProduct(id) {
+  const ids = [String(id), ...getViewedProductIds().filter(item => String(item) !== String(id))].slice(0, 8);
+  saveJSON(PL_VIEWED_KEY, ids);
+  renderRecentlyViewed();
+}
+window.clearViewedProducts = function() {
+  saveJSON(PL_VIEWED_KEY, []);
+  renderRecentlyViewed();
+  showToast("Histórico de visualização limpo.");
+};
+function renderRecentlyViewed() {
+  const section = byId("pl-recently-viewed");
+  const grid = byId("pl-recently-viewed-grid");
+  if (!section || !grid) return;
+  const ids = getViewedProductIds();
+  const viewed = ids.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
+  section.classList.toggle("hidden", !viewed.length);
+  grid.innerHTML = viewed.length ? productCardsHTML(viewed) : "";
+  if (viewed.length) bindProductCards(grid);
+}
+function renderDiscoverySections() {
+  const newestGrid = byId("pl-new-arrivals-grid");
+  const popularGrid = byId("pl-best-sellers-grid");
+  if (!newestGrid || !popularGrid) return;
+  const byNewest = [...products].sort((a,b) => {
+    const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds || 0) * 1000;
+    const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds || 0) * 1000;
+    return tb - ta;
+  }).slice(0, 4);
+  newestGrid.innerHTML = byNewest.length ? productCardsHTML(byNewest) : '<div class="pl-empty-note">As novidades aparecerão aqui em breve.</div>';
+  if (byNewest.length) bindProductCards(newestGrid);
+
+  const featured = [...products].filter(p => !productStockState(p).soldOut)
+    .sort((a,b) => (Number(b.soldCount)||0) - (Number(a.soldCount)||0) ||
+      (productReviewStats(b.id).count - productReviewStats(a.id).count))
+    .slice(0, 4);
+  popularGrid.innerHTML = featured.length ? productCardsHTML(featured) : '<div class="pl-empty-note">Os mais vendidos aparecerão aqui.</div>';
+  if (featured.length) bindProductCards(popularGrid);
+  renderRecentlyViewed();
+}
+window.shareActiveProduct = async function() {
+  const product = products.find(p => String(p.id) === String(activeModalProductId));
+  if (!product) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("produto", product.id);
+  const shareData = { title: product.name + " | PrintLab 3D", text: "Olha este produto da PrintLab 3D: " + product.name, url: url.toString() };
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url.toString()); showToast("Link do produto copiado!"); }
+    else { window.prompt("Copie o link do produto:", url.toString()); }
+  } catch (error) {
+    if (error?.name !== "AbortError") showToast("Não foi possível compartilhar agora.");
+  }
+};
+window.togglePromotionAlerts = async function() {
+  const button = byId("pl-promo-subscribe");
+  const enabled = readJSON(PL_PROMO_ALERT_KEY, false) === true;
+  if (enabled) {
+    saveJSON(PL_PROMO_ALERT_KEY, false);
+    button.textContent = "Ativar avisos";
+    button.classList.remove("active");
+    showToast("Avisos de promoção desativados.");
+    return;
+  }
+  // Notificações do navegador são opcionais e funcionam somente enquanto a loja
+  // está aberta; não há serviço de push configurado no projeto.
+  if ("Notification" in window && Notification.permission === "default") {
+    try { await Notification.requestPermission(); } catch (_) {}
+  }
+  saveJSON(PL_PROMO_ALERT_KEY, true);
+  button.textContent = "Avisos ativados ✓";
+  button.classList.add("active");
+  showToast("Pronto! Avisaremos sobre promoções enquanto você estiver na loja.");
+  checkPromotionAlerts();
+};
+function checkPromotionAlerts() {
+  const priceKey = "pl_product_prices_v1";
+  const previous = readJSON(priceKey, {});
+  const current = {};
+  const priceDrops = [];
+  products.forEach(product => {
+    const price = Number(product.price);
+    if (!(price > 0)) return;
+    current[String(product.id)] = price;
+    const oldPrice = Number(previous[String(product.id)]);
+    if (oldPrice > price && readJSON(PL_PROMO_ALERT_KEY, false) === true) {
+      priceDrops.push(product);
+    }
+  });
+  saveJSON(priceKey, current);
+  if (!priceDrops.length) return;
+  const message = priceDrops.length === 1 ? `${priceDrops[0].name} está com preço reduzido!` : `${priceDrops.length} produtos tiveram redução de preço!`;
+  showToast(message);
+  if ("Notification" in window && Notification.permission === "granted" && document.visibilityState === "visible") {
+    try { new Notification("Promoção na PrintLab 3D", { body: message }); } catch (_) {}
+  }
+}
+function openProductFromSharedLink() {
+  const id = new URLSearchParams(window.location.search).get("produto");
+  if (id && products.some(p => String(p.id) === String(id))) openModal(id);
+}
+function initEnhancedFooter() {
+  const year = byId("pl-footer-year");
+  if (year) year.textContent = new Date().getFullYear();
+  const wa = document.querySelector(".pl-footer-whatsapp");
+  if (wa) wa.href = waLink(CONFIG.whatsappAdmin, "Olá! Gostaria de falar com a PrintLab 3D.") || "#";
+  const button = byId("pl-promo-subscribe");
+  const enabled = readJSON(PL_PROMO_ALERT_KEY, false) === true;
+  if (button) { button.textContent = enabled ? "Avisos ativados ✓" : "Ativar avisos"; button.classList.toggle("active", enabled); }
+}
+
 function init() {
   loadTheme();
   document.title = `${CONFIG.storeName} — Impressão 3D sob medida`;
@@ -3278,6 +3482,7 @@ function init() {
   renderImagePreviews();
   setCartStep(1);
   renderCart();
+  initEnhancedFooter();
   subscribeProducts();
   subscribeReviews();
   subscribeProductReviews();

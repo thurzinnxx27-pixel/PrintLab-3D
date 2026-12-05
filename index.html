@@ -80,14 +80,65 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--text);ba
 
 /* SKELETON LOADING */
 .skeleton-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); padding-bottom: 16px;}
-.skeleton-img { aspect-ratio: 1; background: var(--bg-soft); animation: pulse 1.5s infinite; }
-.skeleton-text { height: 16px; background: var(--bg-soft); margin: 16px; border-radius: 4px; animation: pulse 1.5s infinite; }
-.skeleton-text.short { width: 50%; }
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.5; }
-  100% { opacity: 1; }
-}
+.skeleton-img, .skeleton-text, .skeleton-pill { position:relative; overflow:hidden; background:var(--bg-soft); }
+.skeleton-img { aspect-ratio: 1; }
+.skeleton-text { height: 15px; margin: 16px 16px 10px; border-radius: 6px; }
+.skeleton-text.short { width: 48%; }
+.skeleton-pill { height: 12px; width: 32%; margin: 0 16px; border-radius: 99px; }
+.skeleton-img::after, .skeleton-text::after, .skeleton-pill::after { content:""; position:absolute; inset:0; transform:translateX(-100%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation:pl-shimmer 1.35s infinite; }
+@keyframes pl-shimmer { 100% { transform:translateX(100%); } }
+@media (prefers-reduced-motion:reduce) { .skeleton-img::after,.skeleton-text::after,.skeleton-pill::after { animation:none; } }
+
+/* PESQUISA INTELIGENTE */
+.pl-search-wrap { position:relative; width:min(100%,620px); margin:0 0 18px; z-index:25; }
+.pl-search-box { display:flex; align-items:center; gap:10px; border:1px solid var(--border); background:var(--bg); border-radius:14px; padding:0 14px; box-shadow:var(--shadow-sm); transition:border-color .2s,box-shadow .2s; }
+.pl-search-box:focus-within { border-color:var(--green); box-shadow:0 0 0 4px var(--green-soft); }
+.pl-search-box svg { width:19px; height:19px; flex:0 0 auto; color:var(--muted); }
+.pl-search-box input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--text); padding:14px 0; font:inherit; font-size:14px; }
+.pl-search-clear { border:0; background:transparent; color:var(--muted); font-size:20px; cursor:pointer; padding:4px 2px; }
+.pl-search-suggestions { position:absolute; top:calc(100% + 8px); left:0; right:0; display:none; max-height:min(430px,65vh); overflow:auto; background:var(--bg); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-lg); padding:7px; }
+.pl-search-suggestions.open { display:block; animation:pl-search-in .16s ease-out; }
+@keyframes pl-search-in { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+.pl-search-suggestion { width:100%; display:flex; align-items:center; gap:12px; text-align:left; border:0; background:transparent; color:var(--text); padding:9px; border-radius:10px; cursor:pointer; }
+.pl-search-suggestion:hover,.pl-search-suggestion:focus-visible { background:var(--bg-soft); outline:0; }
+.pl-search-suggestion img,.pl-search-suggestion .suggestion-placeholder { width:52px; height:52px; flex:0 0 52px; object-fit:cover; border-radius:9px; background:var(--bg-soft); }
+.pl-search-suggestion .suggestion-placeholder { display:grid; place-items:center; font-size:22px; }
+.pl-search-suggestion-copy { min-width:0; flex:1; }
+.pl-search-suggestion-copy strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13px; }
+.pl-search-suggestion-copy small { display:block; color:var(--muted); font-size:11px; margin-top:3px; }
+.pl-search-suggestion-price { font-size:13px; font-weight:800; color:var(--green-dark); white-space:nowrap; }
+.pl-search-empty { padding:14px; font-size:13px; color:var(--muted); }
+
+/* GALERIA PROFISSIONAL DO PRODUTO */
+.modal-image-stage { position:relative; width:100%; overflow:hidden; border-radius:12px; touch-action:pan-y; }
+.modal-main-img { display:block; cursor:zoom-in; transition:opacity .2s,transform .28s; }
+.modal-main-img.pl-image-changing { opacity:.25; transform:scale(.985); }
+.modal-gallery-nav { position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.65); border-radius:50%; background:rgba(20,24,28,.55); color:#fff; font-size:24px; cursor:pointer; z-index:2; backdrop-filter:blur(7px); transition:background .2s,transform .2s; }
+.modal-gallery-nav:hover { background:rgba(20,24,28,.82); transform:translateY(-50%) scale(1.06); }
+.modal-gallery-nav.prev { left:10px; }
+.modal-gallery-nav.next { right:10px; }
+.modal-gallery-nav[hidden] { display:none; }
+.product-image-lightbox { position:fixed; inset:0; z-index:10080; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(5,8,12,.94); }
+.product-image-lightbox.open { display:flex; animation:pl-lightbox-in .18s ease-out; }
+.product-image-lightbox img { max-width:min(100%,1200px); max-height:88vh; object-fit:contain; border-radius:12px; box-shadow:0 18px 60px rgba(0,0,0,.4); }
+.product-image-lightbox button { position:absolute; display:grid; place-items:center; width:44px; height:44px; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(255,255,255,.13); color:#fff; font-size:25px; cursor:pointer; }
+.product-image-lightbox .lightbox-close { top:max(18px,env(safe-area-inset-top)); right:max(18px,env(safe-area-inset-right)); }
+.product-image-lightbox .lightbox-prev { left: max(14px,env(safe-area-inset-left)); top:50%; transform:translateY(-50%); }
+.product-image-lightbox .lightbox-next { right:max(14px,env(safe-area-inset-right)); top:50%; transform:translateY(-50%); }
+@keyframes pl-lightbox-in { from { opacity:0; } to { opacity:1; } }
+
+/* CONFIRMAÇÃO DO PEDIDO */
+.order-success-screen { animation:pl-success-rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.order-success-check { width:72px; height:72px; border-radius:50%; background:var(--green-soft); color:var(--green-dark); display:grid; place-items:center; margin:0 auto 18px; box-shadow:0 0 0 0 rgba(39,174,96,.25); animation:pl-success-pop .55s ease-out both,pl-success-ring 1.4s .35s ease-out both; }
+.order-success-check svg { width:34px; height:34px; stroke:currentColor; stroke-width:2.8; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:45; stroke-dashoffset:45; animation:pl-check-draw .45s .25s ease-out forwards; }
+.order-next-steps { display:grid; gap:10px; margin-top:16px; text-align:left; }
+.order-next-step { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border); border-radius:11px; background:var(--bg); font-size:12px; }
+.order-next-step .step-icon { flex:0 0 28px; width:28px; height:28px; border-radius:9px; display:grid; place-items:center; background:var(--green-soft); }
+@keyframes pl-success-rise { from { opacity:0; transform:translateY(14px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes pl-success-pop { 0% { transform:scale(.5); } 75% { transform:scale(1.09); } 100% { transform:scale(1); } }
+@keyframes pl-success-ring { 0% { box-shadow:0 0 0 0 rgba(39,174,96,.25); } 100% { box-shadow:0 0 0 14px rgba(39,174,96,0); } }
+@keyframes pl-check-draw { to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion:reduce) { .order-success-screen,.order-success-check,.order-success-check svg { animation:none; } .order-success-check svg { stroke-dashoffset:0; } }
 
 /* MENU DO USUÁRIO */
 .user-menu-container { position: relative; display: flex; align-items: center; }
@@ -753,13 +804,24 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
       <div class="section-head fade-in">
         <div><h2>Produtos</h2><p>Escolha um modelo e adicione ao carrinho.</p></div>
       </div>
+      <div class="pl-search-wrap fade-in" id="product-search-wrap">
+        <label class="pl-search-box" for="product-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="product-search" type="search" autocomplete="off" placeholder="Buscar produtos pelo nome..." aria-label="Buscar produtos" oninput="handleProductSearchInput(this.value)" onfocus="showProductSearchSuggestions()">
+          <button type="button" class="pl-search-clear" id="product-search-clear" aria-label="Limpar pesquisa" onclick="clearProductSearch(event)" hidden>×</button>
+        </label>
+        <div class="pl-search-suggestions" id="product-search-suggestions" role="listbox" aria-label="Sugestões de produtos"></div>
+      </div>
       <div class="filters-container fade-in" id="category-filters"></div>
       
       <!-- SKELETON LOADING INICIAL -->
       <div id="product-grid" class="product-grid">
-        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-pill"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-pill"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-pill"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-pill"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-pill"></div></div>
+        <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-pill"></div></div>
       </div>
     </div>
   </div>
@@ -803,8 +865,13 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   <div class="modal-content" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModal(event)">✕</button>
     <div class="modal-gallery">
-      <img id="modal-main-img" class="modal-main-img" src="" alt="">
+      <div class="modal-image-stage" id="modal-image-stage">
+        <img id="modal-main-img" class="modal-main-img" src="" alt="" onclick="openProductImageLightbox()" role="button" tabindex="0" aria-label="Ampliar foto do produto">
+        <button type="button" class="modal-gallery-nav prev" id="modal-gallery-prev" onclick="moveModalGallery(-1)" aria-label="Foto anterior" hidden>‹</button>
+        <button type="button" class="modal-gallery-nav next" id="modal-gallery-next" onclick="moveModalGallery(1)" aria-label="Próxima foto" hidden>›</button>
+      </div>
       <div class="modal-thumbs" id="modal-thumbs"></div>
+      <small class="muted" style="font-size:11px;text-align:center">Toque na imagem para ampliar · deslize para ver outras fotos</small>
     </div>
     <div class="modal-info">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -821,6 +888,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <span style="font-size:13px; font-weight:600; display:block; margin-bottom:8px;">Escolha o tamanho:</span>
         <div class="size-selector" id="modal-sizes"></div>
       </div>
+      <div id="modal-kit-colors-container" class="hidden" style="margin-bottom:16px">
+        <span style="font-size:13px;font-weight:700;display:block;margin-bottom:9px">🎨 Escolha a cor de cada produto do kit:</span>
+        <div id="modal-kit-colors" style="display:grid;gap:12px"></div>
+        <small class="muted" style="display:block;margin-top:8px;font-size:11px">Cada item do kit tem sua própria cor. Se houver mais de uma unidade do mesmo item, todas usarão a cor escolhida.</small>
+      </div>
       <div class="price-tag" id="modal-price"></div>
       <div id="modal-product-reviews"></div>
       <div id="modal-related-products"></div>
@@ -834,6 +906,13 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
       </a>
     </div>
   </div>
+</div>
+
+<div class="product-image-lightbox" id="product-image-lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada do produto" onclick="closeProductImageLightbox(event)">
+  <button type="button" class="lightbox-close" aria-label="Fechar imagem" onclick="closeProductImageLightbox(event)">×</button>
+  <button type="button" class="lightbox-prev" aria-label="Imagem anterior" onclick="moveProductLightbox(-1,event)">‹</button>
+  <img id="product-image-lightbox-img" src="" alt="Imagem ampliada do produto" onclick="event.stopPropagation()">
+  <button type="button" class="lightbox-next" aria-label="Próxima imagem" onclick="moveProductLightbox(1,event)">›</button>
 </div>
 
 <div class="modal-overlay" id="review-modal" onclick="closeReviewModal(event)">
@@ -1049,7 +1128,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
                 <label class="field"><span>Custo estimado por unidade (R$)</span><input id="p-unit-cost" type="number" step="0.01" min="0" placeholder="Ex: 12.50"></label>
                 <label class="field"><span>Categoria</span><input id="p-cat" placeholder="Ex: Decoração"></label>
               </div>
-              <label class="field"><span>Cores (separadas por vírgula)</span><input id="p-colors" placeholder="Ex: Preto, Branco, Azul"></label>
+              <label class="field"><span>Cores disponíveis (separadas por vírgula)</span><input id="p-colors" placeholder="Ex: Preto, Branco, Azul"><small class="muted">Essas opções aparecem para o cliente escolher. Nos kits, cada produto tem sua própria escolha de cor.</small></label>
               <label class="field"><span>Tamanhos e Preços (opcional)</span><input id="p-sizes" placeholder="Ex: P: 50.00, M: 80.00, G: 100.00"></label>
               <div style="border:1px solid var(--border);border-radius:12px;padding:13px;margin:12px 0;background:var(--bg-soft)">
                 <strong style="display:block;margin-bottom:6px">🏷️ Desconto fixo por quantidade</strong>
@@ -1060,6 +1139,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
                 <label class="field" style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><input type="checkbox" id="p-is-kit" style="width:auto;transform:scale(1.2)"><strong>🎁 Este produto é um Kit / Combo</strong></label>
                 <div id="p-kit-items-summary" class="muted" style="font-size:13px">Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.</div>
               </div>
+              <div class="shipping-admin-note"><strong>🚚 Frete manual:</strong> não é necessário preencher peso ou medidas ao cadastrar o produto. O cliente informa o CEP no pedido e você define o frete depois, pelo painel administrativo.</div>
               <div style="display:flex; gap:16px; margin-bottom:14px; flex-wrap:wrap;">
                 <label class="field" style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;"><input type="checkbox" id="p-eco" style="width:auto; transform:scale(1.2);"><span style="margin-bottom:0;">🌱 Eco-Friendly</span></label>
                 <label class="field" style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;"><input type="checkbox" id="p-handmade" style="width:auto; transform:scale(1.2);"><span style="margin-bottom:0;">✋ Feito à Mão</span></label>
@@ -1087,7 +1167,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
             <button type="button" class="btn btn-primary" onclick="continueKitCreation()">Continuar e preencher o kit</button>
             <button type="button" class="btn btn-ghost" onclick="renderKitProductPicker()">Atualizar lista</button>
           </div>
-          <p class="muted" style="font-size:12px;margin-top:12px">Na próxima etapa, você poderá colocar nome, descrição, foto, preço promocional e dados de envio do kit.</p>
+          <p class="muted" style="font-size:12px;margin-top:12px">Na próxima etapa, você poderá colocar nome, descrição, foto e preço promocional do kit. O frete será combinado manualmente após o pedido.</p>
         </div>
       </section>
       <section id="tab-reports" class="hidden">
@@ -1143,7 +1223,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
       </div>
       <div class="shipping-quote-box" id="shipping-quote-box">
         <h4>🚚 Frete a combinar</h4>
-        <p>Após receber seu pedido, vamos calcular o frete manualmente com base no CEP e nos detalhes do pedido. Você receberá o valor total pelo WhatsApp antes de realizar o pagamento.</p>
+        <p>Após receber seu pedido, vamos calcular o frete manualmente e informar o valor total pelo WhatsApp antes de você realizar o pagamento.</p>
         <div class="shipping-quote-status" aria-live="polite">Origem do envio: CEP 80310-260. Nenhum pagamento será solicitado nesta etapa.</div>
       </div>
       <label class="field"><span>Rua / Avenida *</span><input id="c-street" required placeholder="Ex: Av. Paulista"></label>
@@ -1282,6 +1362,12 @@ let activeModalProductId = null;
 let activeModalColor = null;
 let activeModalSize = null;
 let activeModalPrice = 0;
+let activeKitColors = {};
+let activeModalImages = [];
+let activeModalImageIndex = 0;
+let productLightboxPreviousOverflow = "";
+let galleryTouchStartX = null;
+let productSearchTerm = "";
 let reviewOrderId = null;
 let reviewRating = 5;
 let pendingReviewFiles = [];
@@ -1843,6 +1929,51 @@ function renderCategories() {
     renderProducts();
   }));
 }
+function normalizeSearchText(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+}
+function getSearchMatches(term, limit = 6) {
+  const query = normalizeSearchText(term);
+  if (!query) return [];
+  return products.filter(product => normalizeSearchText([product.name, product.category, product.description].join(" ")).includes(query)).slice(0, limit);
+}
+function renderProductSearchSuggestions(term = productSearchTerm) {
+  const box = byId("product-search-suggestions");
+  if (!box) return;
+  const query = String(term || "").trim();
+  if (!query) { box.classList.remove("open"); box.innerHTML = ""; return; }
+  const matches = getSearchMatches(query, 7);
+  box.innerHTML = matches.length ? matches.map(product => {
+    const image = productImages(product)[0];
+    return `<button type="button" class="pl-search-suggestion" role="option" data-search-open-product="${esc(product.id)}"><span>${image ? `<img src="${esc(image)}" alt="" loading="lazy">` : '<span class="suggestion-placeholder">📦</span>'}</span><span class="pl-search-suggestion-copy"><strong>${esc(product.name)}</strong><small>${esc(product.category || "Geral")}</small></span><span class="pl-search-suggestion-price">${fmt(product.price)}</span></button>`;
+  }).join("") : '<div class="pl-search-empty">Nenhum produto encontrado. Tente outro nome.</div>';
+  box.classList.add("open");
+  box.querySelectorAll("[data-search-open-product]").forEach(button => button.addEventListener("click", () => {
+    const id = button.dataset.searchOpenProduct;
+    box.classList.remove("open");
+    window.openModal(id);
+  }));
+}
+window.handleProductSearchInput = function (value) {
+  productSearchTerm = String(value || "");
+  const clear = byId("product-search-clear");
+  if (clear) clear.hidden = !productSearchTerm.trim();
+  renderProductSearchSuggestions(productSearchTerm);
+  renderProducts();
+};
+window.showProductSearchSuggestions = function () {
+  if (productSearchTerm.trim()) renderProductSearchSuggestions(productSearchTerm);
+};
+window.clearProductSearch = function (event) {
+  if (event) event.preventDefault();
+  productSearchTerm = "";
+  const input = byId("product-search");
+  if (input) { input.value = ""; input.focus(); }
+  const clear = byId("product-search-clear");
+  if (clear) clear.hidden = true;
+  renderProductSearchSuggestions("");
+  renderProducts();
+};
 window.setFilter = function (category) { currentFilter = category; renderCategories(); renderProducts(); };
 function productCreatedTime(product) {
   const value = product?.createdAt;
@@ -1898,8 +2029,10 @@ function bindProductCards(grid) {
 }
 function renderProducts() {
   const grid = byId("product-grid");
-  const visible = currentFilter === "Todos" ? products : products.filter(product => product.category === currentFilter);
-  grid.innerHTML = visible.length ? productCardsHTML(visible) : '<div class="empty">Nenhum produto cadastrado nesta categoria.</div>';
+  const categoryProducts = currentFilter === "Todos" ? products : products.filter(product => product.category === currentFilter);
+  const query = normalizeSearchText(productSearchTerm);
+  const visible = query ? categoryProducts.filter(product => normalizeSearchText([product.name, product.category, product.description].join(" ")).includes(query)) : categoryProducts;
+  grid.innerHTML = visible.length ? productCardsHTML(visible) : `<div class="empty">${query ? "Nenhum produto encontrado com essa pesquisa." : "Nenhum produto cadastrado nesta categoria."}</div>`;
   bindProductCards(grid);
   renderDiscoverySections();
   initScrollAnimations();
@@ -1915,6 +2048,68 @@ function renderFavorites() {
 function heartSVG() {
   return `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
 }
+function setModalGalleryImage(index) {
+  if (!activeModalImages.length) return;
+  activeModalImageIndex = (Number(index) + activeModalImages.length) % activeModalImages.length;
+  const image = byId("modal-main-img");
+  image.classList.add("pl-image-changing");
+  image.src = activeModalImages[activeModalImageIndex];
+  const thumbs = byId("modal-thumbs");
+  thumbs.querySelectorAll(".modal-thumb").forEach((button, i) => button.classList.toggle("active", i === activeModalImageIndex));
+  const hasMultiple = activeModalImages.length > 1;
+  byId("modal-gallery-prev").hidden = !hasMultiple;
+  byId("modal-gallery-next").hidden = !hasMultiple;
+  window.setTimeout(() => image.classList.remove("pl-image-changing"), 180);
+}
+window.moveModalGallery = function (direction) { setModalGalleryImage(activeModalImageIndex + Number(direction || 0)); };
+window.openProductImageLightbox = function () {
+  if (!activeModalImages.length) return;
+  const lightbox = byId("product-image-lightbox");
+  byId("product-image-lightbox-img").src = activeModalImages[activeModalImageIndex];
+  byId("product-image-lightbox-img").alt = byId("modal-title").textContent || "Imagem do produto";
+  lightbox.querySelector(".lightbox-prev").hidden = activeModalImages.length <= 1;
+  lightbox.querySelector(".lightbox-next").hidden = activeModalImages.length <= 1;
+  productLightboxPreviousOverflow = document.body.style.overflow || "";
+  lightbox.classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeProductImageLightbox = function (event) {
+  if (event && event.target !== event.currentTarget && !event.target.classList.contains("lightbox-close")) return;
+  byId("product-image-lightbox")?.classList.remove("open");
+  document.body.style.overflow = productLightboxPreviousOverflow;
+  productLightboxPreviousOverflow = "";
+};
+window.moveProductLightbox = function (direction, event) {
+  if (event) event.stopPropagation();
+  setModalGalleryImage(activeModalImageIndex + Number(direction || 0));
+  byId("product-image-lightbox-img").src = activeModalImages[activeModalImageIndex] || "";
+};
+function renderKitColorSelectors(product) {
+  const wrap = byId("modal-kit-colors-container");
+  const container = byId("modal-kit-colors");
+  activeKitColors = {};
+  const components = product?.isKit && Array.isArray(product.kitItems) ? product.kitItems : [];
+  if (!components.length) { wrap.classList.add("hidden"); container.innerHTML = ""; return; }
+  const rows = components.map((item, index) => {
+    const component = products.find(entry => entry.id === item.productId);
+    const options = parseProductColors(component?.colors || item.colors || []);
+    const name = component?.name || item.name || `Produto ${index + 1}`;
+    if (!options.length) return `<div style="padding:10px;border:1px solid var(--border);border-radius:11px"><strong style="display:block;font-size:13px">${Number(item.qty)||1}× ${esc(name)}</strong><small class="muted">Este produto não tem cores cadastradas; será utilizada a cor padrão.</small></div>`;
+    activeKitColors[item.productId] = options[0];
+    return `<div class="kit-color-choice" data-kit-color-product="${esc(item.productId)}" style="padding:10px;border:1px solid var(--border);border-radius:11px"><strong style="display:block;font-size:13px;margin-bottom:8px">${Number(item.qty)||1}× ${esc(name)}</strong><div class="color-selector" style="margin:0">${options.map((color, optionIndex) => `<button type="button" class="color-option ${optionIndex===0?'selected':''}" data-kit-color="${esc(color)}" data-product-id="${esc(item.productId)}">${esc(color)}</button>`).join("")}</div></div>`;
+  });
+  container.innerHTML = rows.join("");
+  wrap.classList.toggle("hidden", !components.some(item => parseProductColors(products.find(entry => entry.id === item.productId)?.colors || item.colors || []).length));
+  container.querySelectorAll("[data-kit-color]").forEach(button => button.addEventListener("click", () => {
+    const productId = button.dataset.productId;
+    activeKitColors[productId] = button.dataset.kitColor;
+    container.querySelectorAll(`[data-product-id="${CSS.escape(productId)}"]`).forEach(option => option.classList.toggle("selected", option === button));
+  }));
+}
+function parseProductColors(value) {
+  const values = Array.isArray(value) ? value : String(value || "").split(",");
+  return [...new Set(values.map(color => String(color || "").trim()).filter(Boolean))];
+}
 window.openModal = function (id) {
   const product = products.find(item => item.id === id);
   if (!product) return;
@@ -1924,6 +2119,8 @@ window.openModal = function (id) {
   activeModalSize = null;
   activeModalPrice = Number(product.price) || 0;
   const images = productImages(product);
+  activeModalImages = images;
+  activeModalImageIndex = 0;
   const mainImage = byId("modal-main-img");
   const thumbs = byId("modal-thumbs");
   if (images.length) {
@@ -1932,12 +2129,11 @@ window.openModal = function (id) {
     mainImage.style.display = "block";
     thumbs.style.display = images.length > 1 ? "flex" : "none";
     thumbs.innerHTML = images.map((image, index) => `<button type="button" class="modal-thumb ${index === 0 ? "active" : ""}" data-image-index="${index}" aria-label="Ver imagem ${index + 1}"><img src="${esc(image)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px"></button>`).join("");
-    thumbs.querySelectorAll("[data-image-index]").forEach(button => button.addEventListener("click", () => {
-      mainImage.src = images[Number(button.dataset.imageIndex)];
-      thumbs.querySelectorAll(".modal-thumb").forEach(item => item.classList.remove("active"));
-      button.classList.add("active");
-    }));
-  } else { mainImage.removeAttribute("src"); mainImage.style.display = "none"; thumbs.innerHTML = ""; thumbs.style.display = "none"; }
+    thumbs.querySelectorAll("[data-image-index]").forEach(button => button.addEventListener("click", () => setModalGalleryImage(Number(button.dataset.imageIndex))));
+  } else { activeModalImages = []; mainImage.removeAttribute("src"); mainImage.style.display = "none"; thumbs.innerHTML = ""; thumbs.style.display = "none"; }
+  byId("modal-gallery-prev").hidden = images.length <= 1;
+  byId("modal-gallery-next").hidden = images.length <= 1;
+  renderKitColorSelectors(product);
   byId("modal-cat").textContent = product.category || "Geral";
   byId("modal-title").textContent = product.name;
   byId("modal-desc").textContent = product.description || "Sem descrição.";
@@ -1998,13 +2194,15 @@ window.openModal = function (id) {
 window.closeModal = function (event) {
   if (event && event.target !== event.currentTarget && !event.target.classList.contains("modal-close")) return;
   byId("product-modal").classList.remove("open");
+  byId("product-image-lightbox")?.classList.remove("open");
+  if (!byId("review-photo-lightbox")?.classList.contains("open")) document.body.style.overflow = "";
   activeModalProductId = null;
 };
 window.addToCartFromModal = function () {
   if (!activeModalProductId) return;
   const product = products.find(item => item.id === activeModalProductId);
   if (!product || productStockState(product).soldOut) return;
-  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"));
+  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"), product.isKit ? { ...activeKitColors } : null);
   byId("product-modal").classList.remove("open");
 };
 
@@ -2085,7 +2283,10 @@ window.submitProductReview=async function(){
 };
 
 // Cart
-function getCartItemKey(id, color, size) { return `${id}_${color || "padrao"}_${size || "padrao"}`; }
+function getCartItemKey(id, color, size, kitColors = null) {
+  const normalizedKitColors = kitColors && typeof kitColors === "object" ? Object.keys(kitColors).sort().map(key => [key, kitColors[key]]) : [];
+  return `${id}_${color || "padrao"}_${size || "padrao"}_${JSON.stringify(normalizedKitColors)}`;
+}
 
 const FIXED_QUANTITY_DISCOUNTS = [
   { minQty: 2, percent: 5 },
@@ -2129,19 +2330,19 @@ function animateProductToCart(sourceElement) {
   ], { duration:620, easing:"cubic-bezier(.22,.75,.25,1)" });
   animation.onfinish = () => flyer.remove();
 }
-window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null) {
+window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null, kitColors = null) {
   const product = products.find(item => item.id === id);
   if (!product || productStockState(product).soldOut) return;
   const chosenPrice = price === null || price === undefined ? Number(product.price) : Number(price);
-  const key = getCartItemKey(id, color, size);
-  const existing = cart.find(item => getCartItemKey(item.id, item.color, item.size) === key);
+  const key = getCartItemKey(id, color, size, kitColors);
+  const existing = cart.find(item => getCartItemKey(item.id, item.color, item.size, item.kitColors) === key);
   const stockLimit = product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity !== "" ? Number(product.stockQuantity) : 50;
   if (existing) {
     if (existing.qty >= stockLimit) { showToast("Você já adicionou todas as unidades disponíveis."); return; }
     existing.qty = Math.min(50, existing.qty + 1);
   } else {
     if (stockLimit < 1) { showToast("Este produto está esgotado."); return; }
-    cart.push({ id, color, size, price: chosenPrice, qty: 1 });
+    cart.push({ id, color, size, kitColors: kitColors && Object.keys(kitColors).length ? { ...kitColors } : null, price: chosenPrice, qty: 1 });
   }
   saveCart(); renderCart();
   animateProductToCart(sourceElement || byId("modal-main-img"));
@@ -2150,6 +2351,8 @@ window.addToCart = function (id, color = null, size = null, price = null, source
   const cartButton = byId("cart-btn-header");
   cartButton?.classList.add("cart-bump");
   window.setTimeout(() => cartButton?.classList.remove("cart-bump"), 350);
+  // Abre o carrinho lateral após fechar o modal de produto, sem navegar para outra tela.
+  window.setTimeout(() => window.openCart(), 120);
 };
 window.incQty = function (index) { if (cart[index]) { const product=products.find(p=>p.id===cart[index].id);const limit=product&&product.stockQuantity!==null&&product.stockQuantity!==undefined&&product.stockQuantity!==""?Number(product.stockQuantity):50;if(Number(cart[index].qty)>=limit){showToast("Você já adicionou todas as unidades disponíveis.");return;}cart[index].qty = Math.min(50, Number(cart[index].qty) + 1); saveCart(); renderCart(); } };
 window.decQty = function (index) { if (!cart[index]) return; cart[index].qty -= 1; if (cart[index].qty <= 0) cart.splice(index, 1); saveCart(); renderCart(); };
@@ -2211,10 +2414,14 @@ function renderCart() {
       const image = productImages(product)[0];
       const color = item.color ? `<span style="color:var(--muted);font-size:11px;display:block">Cor: ${esc(item.color)}</span>` : "";
       const size = item.size ? `<span style="color:var(--muted);font-size:11px;display:block">Tam: ${esc(item.size)}</span>` : "";
+      const kitColorLines = item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId, selectedColor]) => {
+        const component = products.find(entry => entry.id === productId);
+        return `<span style="color:var(--muted);font-size:11px;display:block">${esc(component?.name || "Item do kit")}: ${esc(selectedColor)}</span>`;
+      }).join("") : "";
       const line = cartLineTotals(item);
       const discountHint = line.percent > 0 ? `<span style="display:block;color:var(--green-dark);font-size:11px">${line.percent}% de desconto por quantidade · economize ${fmt(line.discount)}</span>` : product.isKit ? '<span style="display:block;color:var(--muted);font-size:11px">Preço especial do combo</span>' : "";
       return `<div class="cart-item"><div class="cart-item-img">${image ? `<img src="${esc(image)}" alt="">` : placeholderHTML()}</div>
-        <div class="cart-item-info"><strong>${esc(product.name)}</strong>${color}${size}<span>${fmt(item.price)} cada</span>${discountHint}<strong style="font-size:12px">${fmt(line.total)}</strong></div>
+        <div class="cart-item-info"><strong>${esc(product.name)}</strong>${color}${size}${kitColorLines}<span>${fmt(item.price)} cada</span>${discountHint}<strong style="font-size:12px">${fmt(line.total)}</strong></div>
         <div class="qty"><button type="button" onclick="decQty(${index})" aria-label="Diminuir">−</button><span>${Number(item.qty)}</span><button type="button" onclick="incQty(${index})" aria-label="Aumentar">+</button></div>
         <button type="button" class="remove-btn" onclick="removeItem(${index})" aria-label="Remover">✕</button></div>`;
     }).join("");
@@ -2309,6 +2516,8 @@ async function submitOrder() {
         lineTotal: cartLineTotals(item).total,
         isKit: product?.isKit === true,
         kitItems: Array.isArray(product?.kitItems) ? product.kitItems : [],
+        kitColors: item.kitColors && typeof item.kitColors === "object" ? item.kitColors : null,
+        kitColorDetails: item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => ({ productId, productName: products.find(p=>p.id===productId)?.name || "Item do kit", color })) : [],
         unitCost: product && Number.isFinite(Number(product.unitCost)) ? Number(product.unitCost) : null,
         color: item.color || null,
         size: item.size || null
@@ -2372,7 +2581,11 @@ function renderReceipt(order, customer) {
   const deliveryText = Number.isFinite(Number(order.shippingDeliveryTimeDays)) ? `<div style="display:flex;justify-content:space-between;margin-top:6px"><span class="muted">Prazo estimado</span><strong>${Number(order.shippingDeliveryTimeDays)} dia(s) útil(eis)</strong></div>` : "";
   const message = `Olá! Enviei o pedido *${order.orderId}* na PrintLab 3D. Aguardo o orçamento do frete.`;
   const whatsapp = waLink(CONFIG.whatsappAdmin, message);
-  byId("cart-step-3").innerHTML = `<div style="text-align:center;padding:24px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);display:grid;place-items:center;margin:0 auto 18px;font-size:30px">✓</div><h3 style="font-size:20px;margin-bottom:8px">Pedido ${esc(order.orderId)} recebido!</h3><p class="muted" style="font-size:14px;margin-bottom:18px">Obrigado, ${esc((customer.name || "Cliente").split(" ")[0])}.</p><div style="background:var(--bg-soft);border-radius:12px;padding:16px;text-align:left;font-size:14px"><div style="display:flex;justify-content:space-between"><span class="muted">Produtos, desconto e produção</span><strong>${fmt(order.amountBeforeShipping)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">Frete</span><strong>${shippingPending ? "A confirmar" : order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</strong></div>${selectedServiceText}${deliveryText}${!shippingPending ? `<div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);font-weight:800"><span>Total</span><span>${fmt(total)}</span></div>` : ""}</div>${paymentBlock}${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full" style="margin-top:16px;background:#25D366">Falar pelo WhatsApp</a>` : ""}<button type="button" class="btn btn-ghost w-full" style="margin-top:8px" onclick="closeCart();setCartStep(1)">Continuar comprando</button></div>`;
+  const receiptItems = (order.items || []).map(item => {
+    const kitColors = Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? item.kitColorDetails.map(entry => `${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ") : item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => `${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ") : "";
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><strong>${Number(item.qty)||1}× ${esc(item.name)}</strong>${kitColors ? `<small style="display:block;color:var(--muted)">${kitColors}</small>` : item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : ""}</div>`;
+  }).join("");
+  byId("cart-step-3").innerHTML = `<div class="order-success-screen" style="text-align:center;padding:24px 0"><div class="order-success-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><h3 style="font-size:21px;margin-bottom:8px">Pedido recebido com sucesso!</h3><p class="muted" style="font-size:14px;margin-bottom:5px">Obrigado, ${esc((customer.name || "Cliente").split(" ")[0])}.</p><div style="font-size:12px;color:var(--muted);margin-bottom:18px">Número do pedido</div><div style="display:inline-flex;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);font-weight:800;letter-spacing:.04em;margin-bottom:18px">${esc(order.orderId)}</div><div style="background:var(--bg-soft);border-radius:12px;padding:14px;text-align:left;font-size:14px"><strong style="display:block;margin-bottom:4px">Resumo do pedido</strong>${receiptItems}<div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Produtos, desconto e produção</span><strong>${fmt(order.amountBeforeShipping)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">Frete</span><strong>${shippingPending ? "A confirmar" : order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</strong></div>${selectedServiceText}${deliveryText}${!shippingPending ? `<div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);font-weight:800"><span>Total</span><span>${fmt(total)}</span></div>` : ""}</div><div class="order-next-steps"><div class="order-next-step"><span class="step-icon">📨</span><span><strong>1. Pedido recebido</strong><br><span class="muted">Seu pedido já chegou para a PrintLab 3D.</span></span></div><div class="order-next-step"><span class="step-icon">🚚</span><span><strong>2. Frete a combinar</strong><br><span class="muted">Vamos calcular o frete e informar o valor pelo WhatsApp.</span></span></div><div class="order-next-step"><span class="step-icon">💚</span><span><strong>3. Pagamento e produção</strong><br><span class="muted">Depois da confirmação do Pix, seu pedido segue para produção.</span></span></div></div>${paymentBlock}${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full" style="margin-top:16px;background:#25D366">Falar pelo WhatsApp</a>` : ""}<button type="button" class="btn btn-ghost w-full" style="margin-top:8px" onclick="closeCart();setCartStep(1)">Continuar comprando</button></div>`;
   if (!shippingPending) {
     byId("copy-pix-key").addEventListener("click", () => copyText(CONFIG.pixKey, "Chave Pix copiada."));
     byId("copy-pix-total").addEventListener("click", () => copyText(Number(total).toFixed(2), "Valor copiado."));
@@ -2895,10 +3108,10 @@ window.buyAgain = function (id) {
   const order = myOrders.find(item => item.id === id);
   if (!order) return;
   order.items.forEach(item => {
-    const key = getCartItemKey(item.id, item.color, item.size);
-    const existing = cart.find(entry => getCartItemKey(entry.id, entry.color, entry.size) === key);
+    const key = getCartItemKey(item.id, item.color, item.size, item.kitColors);
+    const existing = cart.find(entry => getCartItemKey(entry.id, entry.color, entry.size, entry.kitColors) === key);
     if (existing) existing.qty = Math.min(50, existing.qty + Number(item.qty));
-    else cart.push({ id: item.id, color: item.color || null, size: item.size || null, price: item.price, qty: Number(item.qty) });
+    else cart.push({ id: item.id, color: item.color || null, size: item.size || null, kitColors: item.kitColors || null, price: item.price, qty: Number(item.qty) });
   });
   saveCart(); renderCart(); openCart(); showToast("Itens adicionados ao carrinho!");
 };
@@ -2908,7 +3121,7 @@ function subscribeProducts() {
   if (unsubProducts) unsubProducts();
   unsubProducts = onSnapshot(collection(db, "products"), snapshot => {
     products = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    renderCategories(); renderProducts(); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
+    renderCategories(); renderProducts(); renderProductSearchSuggestions(productSearchTerm); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
   }, error => {
     console.error("Erro ao carregar produtos:", error);
     showToast("Não foi possível carregar os produtos.");
@@ -3102,7 +3315,9 @@ function renderAdminOrders() {
       const lineTotal = Number.isFinite(Number(item.lineTotal)) ? Number(item.lineTotal) : Number(item.price) * Number(item.qty || item.quantity || 0);
       const discountNote = Number(item.quantityDiscountAmount) > 0 ? `<small style="display:block;color:var(--green-dark)">${Number(item.quantityDiscountPercent)}% de desconto · economia ${fmt(item.quantityDiscountAmount)}</small>` : "";
       const kitNote = item.isKit && Array.isArray(item.kitItems) ? `<small style="display:block;color:var(--muted)">Combo: ${item.kitItems.map(part=>`${part.qty}× ${esc(part.name)}`).join(", ")}</small>` : "";
-      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${discountNote}${kitNote}</span><span>${fmt(lineTotal)}</span></li>`;
+      const kitColorsNote = item.isKit && Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${item.kitColorDetails.map(entry=>`${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ")}</small>` : item.isKit && item.kitColors && typeof item.kitColors === "object" ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${Object.entries(item.kitColors).map(([productId,color])=>`${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ")}</small>` : "";
+      const itemColorNote = item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : "";
+      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${itemColorNote}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
     }).join("");
     const shippingButton = shippingPending
       ? `<button class="btn btn-outline btn-sm" onclick="setShippingFee('${esc(order.id)}')">Definir frete</button>` : `<span class="muted" style="font-size:12px">Frete: ${order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</span>`;
@@ -3308,7 +3523,7 @@ window.continueKitCreation = function () {
     const product = products.find(item => item.id === check.dataset.productId);
     const qtyInput = container.querySelector(`.kit-product-qty[data-product-id="${CSS.escape(check.dataset.productId)}"]`);
     const qty = Number(qtyInput?.value || 1);
-    return product && Number.isInteger(qty) && qty >= 1 && qty <= 50 ? { productId: product.id, name: product.name, qty } : null;
+    return product && Number.isInteger(qty) && qty >= 1 && qty <= 50 ? { productId: product.id, name: product.name, qty, colors: product.colors || "" } : null;
   });
   if (!chosen.length || chosen.some(item => !item)) { alert("Selecione pelo menos um produto e confira as quantidades (1 a 50). "); return; }
   const editingKitId = byId("p-is-kit").checked ? byId("p-id").value : "";
@@ -3316,7 +3531,7 @@ window.continueKitCreation = function () {
   if (editingKitId) byId("p-id").value = editingKitId;
   draftKitItems = chosen;
   byId("p-is-kit").checked = true;
-  byId("p-kit-items-summary").innerHTML = draftKitItems.map(item => `${item.qty}× ${esc(item.name)}`).join("<br>");
+  byId("p-kit-items-summary").innerHTML = draftKitItems.map(item => `${item.qty}× ${esc(item.name)} <span style="color:var(--muted)">· cores do produto: ${esc(parseProductColors(products.find(p=>p.id===item.productId)?.colors || item.colors || []).join(", ") || "cor padrão")}</span>`).join("<br>");
   byId("product-form-title").textContent = "Cadastrar novo kit / combo";
   switchTab("products");
   window.scrollTo({ top: byId("product-form").offsetTop - 120, behavior: "smooth" });
@@ -3344,8 +3559,8 @@ window.editProduct = function (id) {
   byId("p-colors").value = product.colors || "";
   byId("p-sizes").value = product.sizes || "";
   byId("p-is-kit").checked = product.isKit === true;
-  draftKitItems = Array.isArray(product.kitItems) ? product.kitItems.map(item => ({ productId:item.productId, name:item.name, qty:Number(item.qty)||1 })) : [];
-  if (byId("p-kit-items-summary")) byId("p-kit-items-summary").innerHTML = draftKitItems.length ? draftKitItems.map(item => `${item.qty}× ${esc(item.name)}`).join("<br>") : "Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.";
+  draftKitItems = Array.isArray(product.kitItems) ? product.kitItems.map(item => ({ productId:item.productId, name:item.name, qty:Number(item.qty)||1, colors:item.colors || products.find(p=>p.id===item.productId)?.colors || "" })) : [];
+  if (byId("p-kit-items-summary")) byId("p-kit-items-summary").innerHTML = draftKitItems.length ? draftKitItems.map(item => `${item.qty}× ${esc(item.name)} <span style="color:var(--muted)">· cores: ${esc(parseProductColors(products.find(p=>p.id===item.productId)?.colors || item.colors || []).join(", ") || "cor padrão")}</span>`).join("<br>") : "Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.";
   if (product.isKit) renderKitProductPicker(draftKitItems);
   byId("p-eco").checked = Boolean(product.isEco);
   byId("p-handmade").checked = Boolean(product.isHandmade);
@@ -3370,7 +3585,10 @@ window.saveProduct = async function (event) {
   const sizes = byId("p-sizes").value.trim();
   const isKit = byId("p-is-kit").checked;
   const quantityDiscounts = [];
-  const kitItems = isKit ? draftKitItems.filter(item => products.some(product => product.id === item.productId && product.id !== id)).map(item => ({ productId:item.productId, name:products.find(product => product.id === item.productId).name, qty:Number(item.qty) })) : [];
+  const kitItems = isKit ? draftKitItems.filter(item => products.some(product => product.id === item.productId && product.id !== id)).map(item => {
+    const component = products.find(product => product.id === item.productId);
+    return { productId:item.productId, name:component.name, qty:Number(item.qty), colors:component.colors || "" };
+  }) : [];
   if (isKit && (!kitItems.length || kitItems.some(item => !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 50))) { alert("Volte à aba Fazer um kit e selecione os produtos e quantidades."); return; }
   const stockRaw = byId("p-stock-qty").value.trim();
   const stockQuantity = stockRaw === "" ? null : Number(stockRaw);
@@ -3566,6 +3784,34 @@ function init() {
   setCartStep(1);
   renderCart();
   initEnhancedFooter();
+  const searchInput = byId("product-search");
+  if (searchInput) {
+    document.addEventListener("click", event => {
+      if (!byId("product-search-wrap")?.contains(event.target)) byId("product-search-suggestions")?.classList.remove("open");
+    });
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Escape") byId("product-search-suggestions")?.classList.remove("open");
+      if (event.key === "Enter") {
+        const first = byId("product-search-suggestions")?.querySelector("[data-search-open-product]");
+        if (first) { event.preventDefault(); first.click(); }
+      }
+    });
+  }
+  const galleryStage = byId("modal-image-stage");
+  if (galleryStage) {
+    galleryStage.addEventListener("touchstart", event => { galleryTouchStartX = event.changedTouches?.[0]?.clientX ?? null; }, { passive:true });
+    galleryStage.addEventListener("touchend", event => {
+      const endX = event.changedTouches?.[0]?.clientX;
+      if (galleryTouchStartX !== null && Number.isFinite(endX) && Math.abs(endX - galleryTouchStartX) > 45) window.moveModalGallery(endX < galleryTouchStartX ? 1 : -1);
+      galleryTouchStartX = null;
+    }, { passive:true });
+  }
+  byId("modal-main-img")?.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); window.openProductImageLightbox(); } });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") window.closeProductImageLightbox();
+    if (byId("product-image-lightbox")?.classList.contains("open") && event.key === "ArrowRight") window.moveProductLightbox(1);
+    if (byId("product-image-lightbox")?.classList.contains("open") && event.key === "ArrowLeft") window.moveProductLightbox(-1);
+  });
   subscribeProducts();
   subscribeReviews();
   subscribeProductReviews();

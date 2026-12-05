@@ -1060,13 +1060,6 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
                 <label class="field" style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><input type="checkbox" id="p-is-kit" style="width:auto;transform:scale(1.2)"><strong>🎁 Este produto é um Kit / Combo</strong></label>
                 <div id="p-kit-items-summary" class="muted" style="font-size:13px">Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.</div>
               </div>
-              <div class="shipping-admin-note"><strong>Dados para o frete:</strong> informe o peso e as medidas do produto já embalado para envio. Peso em kg; medidas em cm. Para produtos com tamanhos diferentes, use as medidas da embalagem maior.</div>
-              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-                <label class="field"><span>Peso embalado (kg) *</span><input id="p-shipping-weight" type="number" min="0.001" step="0.001" required placeholder="0.250"></label>
-                <label class="field"><span>Comprimento (cm) *</span><input id="p-shipping-length" type="number" min="1" step="0.1" required placeholder="20"></label>
-                <label class="field"><span>Largura (cm) *</span><input id="p-shipping-width" type="number" min="1" step="0.1" required placeholder="15"></label>
-                <label class="field"><span>Altura (cm) *</span><input id="p-shipping-height" type="number" min="1" step="0.1" required placeholder="10"></label>
-              </div>
               <div style="display:flex; gap:16px; margin-bottom:14px; flex-wrap:wrap;">
                 <label class="field" style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;"><input type="checkbox" id="p-eco" style="width:auto; transform:scale(1.2);"><span style="margin-bottom:0;">🌱 Eco-Friendly</span></label>
                 <label class="field" style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;"><input type="checkbox" id="p-handmade" style="width:auto; transform:scale(1.2);"><span style="margin-bottom:0;">✋ Feito à Mão</span></label>
@@ -1150,7 +1143,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
       </div>
       <div class="shipping-quote-box" id="shipping-quote-box">
         <h4>🚚 Frete a combinar</h4>
-        <p>Após receber seu pedido, vamos calcular o frete com base no CEP e nas dimensões da embalagem. Você receberá o valor total pelo WhatsApp antes de realizar o pagamento.</p>
+        <p>Após receber seu pedido, vamos calcular o frete manualmente com base no CEP e nos detalhes do pedido. Você receberá o valor total pelo WhatsApp antes de realizar o pagamento.</p>
         <div class="shipping-quote-status" aria-live="polite">Origem do envio: CEP 80310-260. Nenhum pagamento será solicitado nesta etapa.</div>
       </div>
       <label class="field"><span>Rua / Avenida *</span><input id="c-street" required placeholder="Ex: Av. Paulista"></label>
@@ -3354,10 +3347,6 @@ window.editProduct = function (id) {
   draftKitItems = Array.isArray(product.kitItems) ? product.kitItems.map(item => ({ productId:item.productId, name:item.name, qty:Number(item.qty)||1 })) : [];
   if (byId("p-kit-items-summary")) byId("p-kit-items-summary").innerHTML = draftKitItems.length ? draftKitItems.map(item => `${item.qty}× ${esc(item.name)}`).join("<br>") : "Os produtos selecionados na aba “Fazer um kit” aparecerão aqui.";
   if (product.isKit) renderKitProductPicker(draftKitItems);
-  byId("p-shipping-weight").value = product.shippingWeightKg ?? "";
-  byId("p-shipping-length").value = product.shippingLengthCm ?? "";
-  byId("p-shipping-width").value = product.shippingWidthCm ?? "";
-  byId("p-shipping-height").value = product.shippingHeightCm ?? "";
   byId("p-eco").checked = Boolean(product.isEco);
   byId("p-handmade").checked = Boolean(product.isHandmade);
   byId("p-sold-out").checked = Boolean(product.soldOut);
@@ -3383,19 +3372,11 @@ window.saveProduct = async function (event) {
   const quantityDiscounts = [];
   const kitItems = isKit ? draftKitItems.filter(item => products.some(product => product.id === item.productId && product.id !== id)).map(item => ({ productId:item.productId, name:products.find(product => product.id === item.productId).name, qty:Number(item.qty) })) : [];
   if (isKit && (!kitItems.length || kitItems.some(item => !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 50))) { alert("Volte à aba Fazer um kit e selecione os produtos e quantidades."); return; }
-  const shippingWeightKg = Number(byId("p-shipping-weight").value);
-  const shippingLengthCm = Number(byId("p-shipping-length").value);
-  const shippingWidthCm = Number(byId("p-shipping-width").value);
-  const shippingHeightCm = Number(byId("p-shipping-height").value);
   const stockRaw = byId("p-stock-qty").value.trim();
   const stockQuantity = stockRaw === "" ? null : Number(stockRaw);
   if (stockQuantity !== null && (!Number.isInteger(stockQuantity) || stockQuantity < 0)) { alert("O estoque deve ser um número inteiro igual ou maior que zero."); return; }
   if (!name || !Number.isFinite(price) || price <= 0) { alert("Informe nome e preço válido maior que zero."); return; }
   if (unitCost !== null && (!Number.isFinite(unitCost) || unitCost < 0)) { alert("Informe um custo estimado válido ou deixe o campo vazio."); return; }
-  if (![shippingWeightKg, shippingLengthCm, shippingWidthCm, shippingHeightCm].every(Number.isFinite) || shippingWeightKg <= 0 || shippingLengthCm <= 0 || shippingWidthCm <= 0 || shippingHeightCm <= 0) {
-    alert("Informe o peso embalado em kg e as três medidas da embalagem em cm para calcular o frete.");
-    return;
-  }
   const button = byId("p-save-btn");
   button.disabled = true;
   button.innerHTML = '<span class="spinner"></span> Salvando...';
@@ -3404,7 +3385,6 @@ window.saveProduct = async function (event) {
     for (const item of pendingImages) imageURLs.push(item.file ? await uploadCloudinaryImage(item.file) : item.url);
     const productData = {
       name, description, price: roundMoney(price), unitCost: unitCost === null ? null : roundMoney(unitCost), category, colors, sizes,
-      shippingWeightKg, shippingLengthCm, shippingWidthCm, shippingHeightCm,
       isEco: byId("p-eco").checked,
       isHandmade: byId("p-handmade").checked,
       quantityDiscounts,

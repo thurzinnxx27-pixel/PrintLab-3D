@@ -1041,7 +1041,10 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <button class="tab" id="client-tab-viewed" onclick="switchClientTab('viewed')">👀 Vistos recentemente</button>
         <button class="tab" id="client-tab-edit" onclick="switchClientTab('edit')">Editar Perfil</button>
       </div>
-      <section id="client-content-orders"><div id="client-orders-list"></div></section>
+      <section id="client-content-orders">
+        <div class="card" style="margin-bottom:14px"><h3>📦 Minhas encomendas personalizadas</h3><p class="muted" style="font-size:13px">Veja as solicitações registradas pela PrintLab 3D e acompanhe a análise e o orçamento.</p><div id="client-custom-requests"><div class="empty">Carregando encomendas…</div></div></div>
+        <div id="client-orders-list"></div>
+      </section>
       <section id="client-content-favorites" class="hidden">
         <div class="section-head" style="margin:0 0 18px"><div><h3>Meus produtos favoritos</h3><p class="muted">Produtos que você salvou para ver depois.</p></div></div>
         <div id="favorites-grid" class="product-grid"></div>
@@ -1253,10 +1256,18 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
             <button class="btn btn-primary" type="button" id="crm-pos-submit" onclick="createPosOrder(event)">Finalizar e salvar venda</button>
           </div>
         </div>
+        <div class="card" style="max-width:1050px;margin:18px auto 12px"><h3>📌 Como usar o atendimento presencial</h3><p class="muted" style="font-size:13px">Use a área acima para fechar uma venda de produtos. Use a área abaixo para cadastrar uma encomenda personalizada que ainda será analisada. Selecione a conta do cliente pelo telefone para que ela apareça na área do cliente.</p></div>
         <div class="crm-grid" style="max-width:1050px;margin:0 auto">
-          <div class="card"><h3>🧩 Registrar encomenda para avaliar</h3><p class="muted" style="font-size:13px">Para pedidos personalizados que ainda precisam ser analisados ou orçados, sem confirmar uma venda.</p>
+          <div class="card"><h3>🧩 Nova encomenda personalizada</h3><p class="muted" style="font-size:13px">Para pedidos personalizados que ainda precisam ser analisados ou orçados, sem confirmar uma venda.</p>
             <form id="crm-request-form" onsubmit="saveCustomRequest(event)">
-              <label class="field"><span>Cliente cadastrado (opcional)</span><select id="crm-r-customer" onchange="fillCrmRequestCustomer()"><option value="">Cliente avulso / preencher abaixo</option></select></label>
+              <div class="card" style="box-shadow:none;background:var(--bg-soft);padding:12px">
+                <strong>1. Vincular à conta do cliente</strong>
+                <label class="field"><span>Pesquisar pelo telefone / WhatsApp</span><input id="crm-r-account-phone" type="tel" inputmode="tel" placeholder="Telefone usado no cadastro do site"></label>
+                <button type="button" class="btn btn-outline" onclick="searchRequestAccountByPhone()">🔎 Pesquisar conta</button>
+                <div id="crm-r-account-results" class="crm-list"></div>
+                <div id="crm-r-account-selected" class="crm-item" style="display:none"></div>
+                <small class="crm-muted">A encomenda será vinculada à conta selecionada e ficará visível em Minha Conta → Minhas Encomendas.</small>
+              </div>
               <label class="field"><span>Nome do cliente *</span><input id="crm-r-name" required maxlength="100" placeholder="Nome"></label><label class="field"><span>Telefone / WhatsApp</span><input id="crm-r-phone" maxlength="20" placeholder="Telefone"></label>
               <label class="field"><span>O que o cliente deseja? *</span><textarea id="crm-r-description" required maxlength="3000" placeholder="Descreva a peça e os detalhes pedidos"></textarea></label>
               <div class="crm-grid"><label class="field"><span>Quantidade</span><input id="crm-r-qty" type="number" min="1" max="999" value="1"></label><label class="field"><span>Cor desejada</span><input id="crm-r-color" maxlength="80"></label></div>
@@ -1265,7 +1276,10 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
               <button class="btn btn-outline" type="submit" id="crm-r-submit">Salvar encomenda para análise</button>
             </form>
           </div>
-          <div class="card"><h3>Encomendas em análise</h3><div id="crm-requests-list" class="crm-list"><div class="empty">Carregando…</div></div></div>
+          <div class="card"><h3>📥 Encomendas recebidas</h3>
+            <p class="crm-muted">Acompanhe, aprove para transformar em pedido ou cancele as solicitações.</p>
+            <label class="field"><span>Filtrar por situação</span><select id="crm-request-filter" onchange="loadCustomRequests()"><option value="all">Todas</option><option value="recebida">Recebidas</option><option value="analise">Em análise</option><option value="orcamento">Orçamento enviado</option><option value="aprovada">Aprovadas</option><option value="concluida">Concluídas</option><option value="recusada">Canceladas / recusadas</option></select></label>
+            <div id="crm-requests-list" class="crm-list"><div class="empty">Carregando…</div></div></div>
         </div>
       </section>
     </div>
@@ -1439,6 +1453,8 @@ let pendingImages = [];
 let draftKitItems = [];
 let unsubOrders = null;
 let unsubMyOrders = null;
+let unsubMyCustomRequests = null;
+let myCustomRequests = [];
 let unsubMyLoyalty = null;
 let myLoyalty = { points: 0 };
 let loyaltyLoaded = false;
@@ -1787,6 +1803,7 @@ function checkClientAuthUI() {
     switchClientTab("orders");
   } else {
     if (unsubMyOrders) { unsubMyOrders(); unsubMyOrders = null; }
+  if (unsubMyCustomRequests) { unsubMyCustomRequests(); unsubMyCustomRequests = null; }
     if (unsubMyLoyalty) { unsubMyLoyalty(); unsubMyLoyalty = null; }
     myOrders = [];
     myLoyalty = { points: 0 };
@@ -1891,6 +1908,7 @@ onAuthStateChanged(auth, async user => {
     userWrapper.classList.add("hidden");
     currentUserProfile = null;
     if (unsubMyOrders) { unsubMyOrders(); unsubMyOrders = null; }
+  if (unsubMyCustomRequests) { unsubMyCustomRequests(); unsubMyCustomRequests = null; }
     if (unsubMyLoyalty) { unsubMyLoyalty(); unsubMyLoyalty = null; }
     myOrders = [];
     myLoyalty = { points: 0 };
@@ -2657,6 +2675,7 @@ async function submitOrder() {
     renderReceipt(result, customer);
     setCartStep(3);
     if (unsubMyOrders) { unsubMyOrders(); unsubMyOrders = null; }
+  if (unsubMyCustomRequests) { unsubMyCustomRequests(); unsubMyCustomRequests = null; }
     subscribeMyOrders();
   } catch (error) {
     console.error("Erro ao criar pedido:", error);
@@ -3154,6 +3173,19 @@ function subscribeMyOrders() {
     if(activeModalProductId){const product=products.find(item=>item.id===activeModalProductId);if(product)renderProductReviewsInModal(product);}
   }, error => console.error("Erro ao carregar pedidos do cliente:", error));
 }
+  if(!unsubMyCustomRequests){
+    unsubMyCustomRequests=onSnapshot(query(collection(db,"customRequests"),where("userId","==",currentUser.uid)),snapshot=>{
+      myCustomRequests=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+      renderClientCustomRequests();
+    },error=>console.error("Erro ao carregar encomendas personalizadas:",error));
+  }
+}
+function renderClientCustomRequests(){
+  const box=byId("client-custom-requests");if(!box)return;
+  if(!myCustomRequests.length){box.innerHTML='<div class="empty">Você ainda não tem encomendas personalizadas.</div>';return;}
+  const labels={recebida:"Recebida",analise:"Em análise",orcamento:"Orçamento enviado",aprovada:"Aprovada — pedido criado",recusada:"Cancelada / não será produzida",concluida:"Concluída"};
+  box.innerHTML=myCustomRequests.map(r=>`<article class="crm-item"><div class="crm-item-head"><strong>Encomenda personalizada</strong><span class="badge">${labels[r.status]||"Recebida"}</span></div><p style="font-size:13px">${esc(r.description||"")}</p><div class="crm-muted">${Number(r.quantity)||1} unidade(s) ${r.color?"· "+esc(r.color):""} ${r.measures?"· "+esc(r.measures):""}</div>${r.quotedPrice!==null&&r.quotedPrice!==undefined?`<strong>Orçamento: ${fmt(r.quotedPrice)}</strong>`:"<span class='crm-muted'>Orçamento em análise</span>"}${r.convertedOrderId?`<p class="crm-muted">Seu pedido ${esc(r.convertedOrderId)} também está disponível abaixo em Meus Pedidos.</p>`:""}<div class="crm-preview">${(r.images||[]).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Imagem da encomenda"></a>`).join("")}</div></article>`).join("");
+}
 
 function orderTimelineHTML(order) {
   const status = order.status || "novo";
@@ -3570,6 +3602,29 @@ window.searchPosAccountByPhone=async function(){
   }catch(e){console.error("Erro ao pesquisar contas por telefone",e);box.innerHTML='<div class="empty">Não foi possível pesquisar. Verifique as regras do Firestore.</div>';}
   finally{button.disabled=false;button.textContent="🔎 Pesquisar conta";}
 };
+
+let selectedRequestAccount=null;
+window.searchRequestAccountByPhone=async function(){
+  if(!(await userIsAdmin()))return;
+  const input=byId("crm-r-account-phone"),box=byId("crm-r-account-results"),digits=normalizePhoneForSearch(input?.value);
+  if(digits.length<8){box.innerHTML='<div class="empty">Digite pelo menos 8 números.</div>';return;}
+  box.innerHTML='<div class="crm-muted">Pesquisando contas…</div>';
+  try{
+    const snap=await getDocs(collection(db,"users"));
+    const matches=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>normalizePhoneForSearch(u.phone).includes(digits)).slice(0,10);
+    window._requestAccountResults=matches;
+    box.innerHTML=matches.length?matches.map((u,i)=>`<article class="crm-item"><strong>${esc(u.name||"Cliente")}</strong><div class="crm-muted">${esc(u.phone||"")} · ${esc(u.email||"")}</div><button type="button" class="btn btn-outline btn-sm" onclick="selectRequestAccount(${i})">Vincular esta conta</button></article>`).join(""):'<div class="empty">Nenhuma conta encontrada com esse telefone.</div>';
+  }catch(e){console.error(e);box.innerHTML='<div class="empty">Não foi possível pesquisar. Verifique as regras do Firestore.</div>';}
+};
+window.selectRequestAccount=function(i){
+  const u=window._requestAccountResults?.[i];if(!u)return;selectedRequestAccount=u;
+  byId("crm-r-name").value=u.name||"";byId("crm-r-phone").value=u.phone||"";
+  byId("crm-r-account-selected").style.display="block";
+  byId("crm-r-account-selected").innerHTML=`<strong>✓ ${esc(u.name||"Cliente")}</strong><div class="crm-muted">${esc(u.phone||"")} · ${esc(u.email||"")}</div><button type="button" class="btn btn-ghost btn-sm" onclick="clearRequestAccount()">Trocar conta</button>`;
+  byId("crm-r-account-results").innerHTML="";
+};
+window.clearRequestAccount=function(){selectedRequestAccount=null;byId("crm-r-account-selected").style.display="none";byId("crm-r-account-phone").value="";byId("crm-r-account-results").innerHTML="";};
+
 window.selectPosAccount=function(index){
   const u=window._posAccountSearchResults?.[index];if(!u)return;
   selectedPosAccount=u;
@@ -3669,19 +3724,53 @@ window.saveCustomRequest=async function(event){
   button.disabled=true;button.textContent="Enviando imagens…";
   try{
     const imageUrls=[];for(const file of files){if(!file.type.startsWith("image/"))throw new Error("Envie somente imagens.");imageUrls.push(await uploadCloudinaryImage(file,CONFIG.maxReviewImageBytes||5*1024*1024));}
-    const customerId=byId("crm-r-customer").value;const customer=crmCustomers.find(c=>c.id===customerId);
-    const data={customerId:customerId||null,customerName:byId("crm-r-name").value.trim(),customerPhone:byId("crm-r-phone").value.trim()||(customer?.phone||""),description:byId("crm-r-description").value.trim(),quantity:Math.max(1,Number(byId("crm-r-qty").value)||1),color:byId("crm-r-color").value.trim(),measures:byId("crm-r-measures").value.trim(),images:imageUrls,quotedPrice:byId("crm-r-price").value===""?null:roundMoney(Number(byId("crm-r-price").value)),notes:byId("crm-r-notes").value.trim(),status:"recebida",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+    const linkedAccount=selectedRequestAccount;
+    const data={userId:linkedAccount?.uid||null,customerName:byId("crm-r-name").value.trim(),customerPhone:byId("crm-r-phone").value.trim()||(linkedAccount?.phone||""),customerEmail:linkedAccount?.email||"",description:byId("crm-r-description").value.trim(),quantity:Math.max(1,Number(byId("crm-r-qty").value)||1),color:byId("crm-r-color").value.trim(),measures:byId("crm-r-measures").value.trim(),images:imageUrls,quotedPrice:byId("crm-r-price").value===""?null:roundMoney(Number(byId("crm-r-price").value)),notes:byId("crm-r-notes").value.trim(),status:"recebida",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
     if(!data.customerName||!data.description)throw new Error("Preencha o nome e a descrição da encomenda.");if(data.quotedPrice!==null&&(!Number.isFinite(data.quotedPrice)||data.quotedPrice<0))throw new Error("Informe um orçamento válido.");
-    await addDoc(collection(db,"customRequests"),data);byId("crm-request-form").reset();await loadCustomRequests();showToast("Encomenda personalizada registrada!");
+    if(!linkedAccount)throw new Error("Pesquise e selecione a conta do cliente pelo telefone antes de salvar a encomenda.");
+    await addDoc(collection(db,"customRequests"),data);byId("crm-request-form").reset();selectedRequestAccount=null;byId("crm-r-account-selected").style.display="none";byId("crm-r-account-results").innerHTML="";await loadCustomRequests();showToast("Encomenda registrada e vinculada à conta do cliente!");
   }catch(e){alert(firebaseMessage(e));}finally{button.disabled=false;button.textContent="Salvar encomenda";}
 };
 async function loadCustomRequests(){
   const box=byId("crm-requests-list");if(!box)return;
-  try{const snap=await getDocs(query(collection(db,"customRequests"),orderBy("createdAt","desc")));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-    box.innerHTML=rows.length?rows.map(r=>`<article class="crm-item"><div class="crm-item-head"><strong>${esc(r.customerName||"Cliente")}</strong><span class="crm-muted">${esc(r.status||"recebida")}</span></div><p style="font-size:13px;margin:8px 0">${esc(r.description||"")}</p><div class="crm-muted">${esc(r.customerPhone||"")} · ${Number(r.quantity)||1} unidade(s) ${r.color?"· "+esc(r.color):""}</div>${r.quotedPrice!==null&&r.quotedPrice!==undefined?`<strong>${fmt(r.quotedPrice)}</strong>`:"<span class='crm-muted'>Sem orçamento definido</span>"}<div class="crm-preview">${(r.images||[]).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Referência enviada pelo cliente"></a>`).join("")}</div><label class="field"><span>Atualizar etapa</span><select onchange="updateCustomRequestStatus('${esc(r.id)}',this.value)">${[["recebida","Recebida"],["analise","Em análise"],["orcamento","Orçamento enviado"],["aprovada","Aprovada"],["recusada","Não será produzida"],["concluida","Concluída"]].map(([v,l])=>`<option value="${v}" ${r.status===v?"selected":""}>${l}</option>`).join("")}</select></label></article>`).join(""):'<div class="empty">Nenhuma encomenda personalizada cadastrada.</div>';
+  try{
+    const snap=await getDocs(query(collection(db,"customRequests"),orderBy("createdAt","desc")));
+    let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const filter=byId("crm-request-filter")?.value||"all";if(filter!=="all")rows=rows.filter(r=>r.status===filter);
+    box.innerHTML=rows.length?rows.map(r=>`<article class="crm-item">
+      <div class="crm-item-head"><strong>${esc(r.customerName||"Cliente")}</strong><span class="badge">${esc(({recebida:"Recebida",analise:"Em análise",orcamento:"Orçamento enviado",aprovada:"Aprovada",recusada:"Cancelada / recusada",concluida:"Concluída"})[r.status]||r.status||"Recebida")}</span></div>
+      <div class="crm-muted">${esc(r.customerPhone||"")} ${r.userId?"· Conta vinculada":"· Sem conta vinculada"}</div>
+      <p style="font-size:13px;margin:8px 0">${esc(r.description||"")}</p><div class="crm-muted">${Number(r.quantity)||1} unidade(s) ${r.color?"· "+esc(r.color):""} ${r.measures?"· "+esc(r.measures):""}</div>
+      ${r.quotedPrice!==null&&r.quotedPrice!==undefined?`<strong>Orçamento: ${fmt(r.quotedPrice)}</strong>`:"<span class='crm-muted'>Sem orçamento definido</span>"}
+      <div class="crm-preview">${(r.images||[]).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Referência enviada"></a>`).join("")}</div>
+      <label class="field"><span>Atualizar etapa</span><select onchange="updateCustomRequestStatus('${esc(r.id)}',this.value)">${[["recebida","Recebida"],["analise","Em análise"],["orcamento","Orçamento enviado"],["aprovada","Aprovada"],["recusada","Cancelada / recusada"],["concluida","Concluída"]].map(([v,l])=>`<option value="${v}" ${r.status===v?"selected":""}>${l}</option>`).join("")}</select></label>
+      <div class="crm-actions">${!r.convertedOrderId?`<button type="button" class="btn btn-primary btn-sm" onclick="approveCustomRequest('${esc(r.id)}')">✓ Aprovar e criar pedido</button>`:"<span class='crm-muted'>Pedido criado: "+esc(r.convertedOrderId)+"</span>"}<button type="button" class="btn btn-outline btn-sm" onclick="cancelCustomRequest('${esc(r.id)}')">Cancelar / retirar</button></div>
+    </article>`).join(""):'<div class="empty">Nenhuma encomenda nesta situação.</div>';
   }catch(e){box.innerHTML='<div class="empty">Não foi possível carregar as encomendas. Verifique as regras do Firestore.</div>';console.error(e);}
 }
-window.updateCustomRequestStatus=async function(id,status){if(!(await userIsAdmin()))return;const allowed=["recebida","analise","orcamento","aprovada","recusada","concluida"];if(!allowed.includes(status))return;try{await updateDoc(doc(db,"customRequests",id),{status,updatedAt:serverTimestamp()});showToast("Etapa da encomenda atualizada.");}catch(e){alert(firebaseMessage(e));}};
+window.updateCustomRequestStatus=async function(id,status){if(!(await userIsAdmin()))return;const allowed=["recebida","analise","orcamento","aprovada","recusada","concluida"];if(!allowed.includes(status))return;try{await updateDoc(doc(db,"customRequests",id),{status,updatedAt:serverTimestamp()});showToast("Etapa atualizada.");}catch(e){alert(firebaseMessage(e));}};
+window.cancelCustomRequest=async function(id){
+  if(!(await userIsAdmin()))return;if(!confirm("Deseja retirar/cancelar esta encomenda? Ela deixará de aparecer como ativa para o cliente."))return;
+  try{await updateDoc(doc(db,"customRequests",id),{status:"recusada",cancelledAt:serverTimestamp(),updatedAt:serverTimestamp()});await loadCustomRequests();showToast("Encomenda cancelada.");}catch(e){alert(firebaseMessage(e));}
+};
+window.approveCustomRequest=async function(id){
+  if(!(await userIsAdmin()))return;
+  const ref=doc(db,"customRequests",id);
+  try{
+    const snap=await getDoc(ref);if(!snap.exists())throw new Error("Encomenda não encontrada.");
+    const r=snap.data();if(!r.userId)throw new Error("Esta encomenda não está vinculada a uma conta.");
+    if(r.convertedOrderId){showToast("Esta encomenda já virou pedido.");return;}
+    if(r.quotedPrice===null||r.quotedPrice===undefined)throw new Error("Defina o orçamento antes de aprovar.");
+    if(!confirm("Transformar esta encomenda em um pedido normal na conta do cliente?"))return;
+    const orderId=`PL-E-${Date.now().toString().slice(-8)}`;
+    const item={name:"Encomenda personalizada",description:r.description||"",price:Number(r.quotedPrice),qty:Number(r.quantity)||1,lineTotal:roundMoney(Number(r.quotedPrice)*(Number(r.quantity)||1)),color:r.color||null,notes:r.notes||"",imageUrl:(r.images||[])[0]||null,isCustom:true};
+    const total=item.lineTotal;
+    const orderRef=doc(collection(db,"orders"));
+    await setDoc(orderRef,{orderId,userId:r.userId,customer:{name:r.customerName||"Cliente",phone:r.customerPhone||"",email:r.customerEmail||""},items:[item],productIds:[],subtotal:total,discountAmount:0,amountBeforeShipping:total,shippingFee:0,total,shippingStatus:"free",paymentStatus:"pending_payment",paymentMethod:"A combinar",status:"novo",reviewed:false,origin:"encomenda_presencial",customRequestId:id,internalNotes:"Encomenda personalizada aprovada. "+(r.notes||""),createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    await updateDoc(ref,{status:"aprovada",convertedOrderId:orderId,updatedAt:serverTimestamp()});
+    await loadCustomRequests();showToast("Encomenda aprovada e transformada em pedido!");
+  }catch(e){alert(firebaseMessage(e));}
+};
 
 // Admin product management
 function renderAdminProducts() {

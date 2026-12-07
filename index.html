@@ -672,6 +672,12 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 .crm-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .crm-preview img{width:68px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--border)}
 .crm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.crm-line{align-items:flex-start}
+#tab-pos details summary{list-style:none}
+#tab-pos details summary::-webkit-details-marker{display:none}
+#tab-pos .admin-head{align-items:flex-start}
+#tab-pos .btn{min-height:42px}
+@media(max-width:760px){#tab-pos .crm-grid{grid-template-columns:1fr}#tab-pos .admin-head{display:block}}
 @media(max-width:760px){.crm-grid{grid-template-columns:1fr}.crm-item-head{flex-direction:column}}
 
 </style>
@@ -1119,9 +1125,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <button class="tab" data-tab="products" onclick="switchTab('products')">Produtos</button>
         <button class="tab" data-tab="kits" onclick="switchTab('kits')">🎁 Fazer um kit</button>
         <button class="tab" data-tab="reports" onclick="switchTab('reports')">📊 Relatórios</button>
-        <button class="tab" data-tab="customers" onclick="switchTab('customers')">👥 Clientes</button>
         <button class="tab" data-tab="pos" onclick="switchTab('pos')">🛍️ Venda presencial</button>
-        <button class="tab" data-tab="requests" onclick="switchTab('requests')">🧩 Encomendas</button>
       </div>
       <section id="tab-overview">
         <div class="card" style="margin-bottom:16px"><h3>Visão geral da PrintLab 3D</h3><p class="muted" style="font-size:13px">Indicadores atualizados com os dados do site.</p><div id="admin-overview-content"><div class="empty">Carregando indicadores…</div></div></div>
@@ -1194,56 +1198,68 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
           <div id="sales-report"><div class="empty">Carregando relatório…</div></div>
         </div>
       </section>
-      <section id="tab-customers" class="hidden">
-        <div class="crm-grid">
-          <div class="card"><h3>👤 Cadastrar cliente</h3><p class="muted" style="font-size:13px;margin-bottom:12px">Cadastre os dados para reutilizar em vendas e encomendas. CPF é opcional.</p>
-            <form id="crm-customer-form" onsubmit="saveCrmCustomer(event)">
-              <label class="field"><span>Nome completo *</span><input id="crm-c-name" required maxlength="100" placeholder="Nome do cliente"></label>
-              <label class="field"><span>WhatsApp / telefone *</span><input id="crm-c-phone" required maxlength="20" placeholder="(00) 00000-0000"></label>
-              <label class="field"><span>E-mail</span><input id="crm-c-email" type="email" maxlength="254" placeholder="cliente@email.com"></label>
-              <label class="field"><span>CPF (opcional)</span><input id="crm-c-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small class="crm-muted">Solicite somente quando necessário e mantenha esse dado restrito.</small></label>
-              <label class="field"><span>CEP</span><input id="crm-c-cep" maxlength="9" placeholder="00000-000"></label>
-              <label class="field"><span>Endereço</span><input id="crm-c-address" maxlength="180" placeholder="Rua, número, bairro e cidade"></label>
-              <label class="field"><span>Observações</span><textarea id="crm-c-notes" maxlength="1000" placeholder="Preferências ou informações úteis"></textarea></label>
-              <button class="btn btn-primary" type="submit" id="crm-c-save">Salvar cliente</button>
-            </form>
-          </div>
-          <div class="card"><h3>Clientes cadastrados</h3><label class="field"><span>Buscar cliente</span><input id="crm-c-search" oninput="renderCrmCustomers()" placeholder="Nome, telefone ou e-mail"></label><div id="crm-customers-list" class="crm-list"><div class="empty">Carregando clientes…</div></div></div>
-        </div>
-      </section>
       <section id="tab-pos" class="hidden">
-        <div class="card" style="max-width:900px;margin:0 auto"><h3>🛍️ Registrar venda presencial</h3><p class="muted" style="font-size:13px;margin-bottom:14px">Monte o pedido como se estivesse atendendo o cliente na loja. Ele será salvo junto dos demais pedidos, identificado como venda presencial.</p>
-          <form id="crm-pos-form" onsubmit="createPosOrder(event)">
-            <label class="field"><span>Cliente *</span><select id="crm-pos-customer" required><option value="">Selecione um cliente cadastrado</option></select></label>
-            <div class="crm-grid"><label class="field"><span>Produto</span><select id="crm-pos-product"><option value="">Selecione um produto</option></select></label><label class="field"><span>Quantidade</span><input id="crm-pos-qty" type="number" min="1" max="99" value="1"></label></div>
-            <div class="crm-grid"><label class="field"><span>Cor</span><select id="crm-pos-color"><option value="">Sem seleção de cor</option></select></label><label class="field"><span>Preço unitário (R$)</span><input id="crm-pos-price" type="number" min="0" step="0.01" placeholder="Preço do produto"></label></div>
-            <button type="button" class="btn btn-outline" onclick="addPosLine()">＋ Adicionar produto ao pedido</button>
-            <div id="crm-pos-lines" class="crm-lines"><div class="empty">Nenhum produto adicionado.</div></div>
+        <div class="card" style="max-width:1050px;margin:0 auto 16px">
+          <div class="admin-head" style="margin-bottom:12px"><div><h3>🛍️ Venda presencial</h3><p class="muted" style="font-size:13px">Atendimento completo em uma única tela: cliente, produtos, itens avulsos e fechamento.</p></div></div>
+          <div class="crm-grid">
+            <div class="card" style="box-shadow:none;background:var(--bg-soft)">
+              <h4>1. Cliente</h4>
+              <label class="field"><span>Selecionar cliente cadastrado</span><select id="crm-pos-customer" required><option value="">Selecione um cliente</option></select></label>
+              <details id="crm-new-customer-details" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;padding:8px 0">＋ Cadastrar novo cliente agora</summary>
+                <form id="crm-customer-form" onsubmit="saveCrmCustomer(event)" style="padding-top:10px">
+                  <label class="field"><span>Nome completo *</span><input id="crm-c-name" required maxlength="100" placeholder="Nome do cliente"></label>
+                  <label class="field"><span>WhatsApp / telefone *</span><input id="crm-c-phone" required maxlength="20" placeholder="(00) 00000-0000"></label>
+                  <label class="field"><span>E-mail</span><input id="crm-c-email" type="email" maxlength="254" placeholder="cliente@email.com"></label>
+                  <label class="field"><span>CPF (opcional)</span><input id="crm-c-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small class="crm-muted">Dado opcional e restrito ao painel administrativo.</small></label>
+                  <label class="field"><span>CEP</span><input id="crm-c-cep" maxlength="9" placeholder="00000-000"></label>
+                  <label class="field"><span>Endereço</span><input id="crm-c-address" maxlength="180" placeholder="Rua, número, bairro e cidade"></label>
+                  <label class="field"><span>Observações do cliente</span><textarea id="crm-c-notes" maxlength="1000" placeholder="Preferências ou informações úteis"></textarea></label>
+                  <button class="btn btn-outline" type="submit" id="crm-c-save">Salvar e atualizar clientes</button>
+                </form>
+              </details>
+              <div style="margin-top:12px"><label class="field"><span>Buscar cliente</span><input id="crm-c-search" oninput="renderCrmCustomers()" placeholder="Nome, telefone ou e-mail"></label><div id="crm-customers-list" class="crm-list"></div></div>
+            </div>
+            <div class="card" style="box-shadow:none;background:var(--bg-soft)">
+              <h4>2. Produtos da loja</h4>
+              <label class="field"><span>Produto</span><select id="crm-pos-product"><option value="">Selecione um produto</option></select></label>
+              <div class="crm-grid"><label class="field"><span>Quantidade</span><input id="crm-pos-qty" type="number" min="1" max="99" value="1"></label><label class="field"><span>Cor</span><select id="crm-pos-color"><option value="">Sem seleção</option></select></label></div>
+              <label class="field"><span>Preço unitário (R$)</span><input id="crm-pos-price" type="number" min="0" step="0.01" placeholder="Preço do produto"></label>
+              <label class="field"><span>Observações deste produto</span><textarea id="crm-pos-item-notes" maxlength="800" placeholder="Ex.: cor específica, acabamento, detalhe solicitado..."></textarea></label>
+              <button type="button" class="btn btn-outline" onclick="addPosLine()">＋ Adicionar produto da loja</button>
+              <div class="divider" style="margin:18px 0;border-top:1px solid var(--border)"></div>
+              <h4>＋ Produto avulso (não está na loja)</h4>
+              <p class="crm-muted">Este item será salvo somente nesta venda. Não será publicado nem adicionado ao catálogo.</p>
+              <label class="field"><span>Nome do produto *</span><input id="crm-extra-name" maxlength="120" placeholder="Nome do item"></label>
+              <label class="field"><span>Descrição / detalhes</span><textarea id="crm-extra-desc" maxlength="1200" placeholder="Descreva o produto ou peça personalizada"></textarea></label>
+              <div class="crm-grid"><label class="field"><span>Preço unitário (R$) *</span><input id="crm-extra-price" type="number" min="0" step="0.01" placeholder="0,00"></label><label class="field"><span>Quantidade</span><input id="crm-extra-qty" type="number" min="1" max="99" value="1"></label></div>
+              <label class="field"><span>Cor / acabamento</span><input id="crm-extra-color" maxlength="80" placeholder="Ex.: preto fosco"></label>
+              <label class="field"><span>Foto (opcional)</span><input id="crm-extra-image" type="file" accept="image/*"><small class="crm-muted">Imagem de referência, até 5 MB.</small></label>
+              <label class="field"><span>Observações do produto avulso</span><textarea id="crm-extra-notes" maxlength="800" placeholder="Instruções específicas deste item"></textarea></label>
+              <button type="button" class="btn btn-outline" id="crm-extra-add" onclick="addExtraPosLine()">＋ Adicionar produto avulso</button>
+            </div>
+          </div>
+          <div class="card" style="box-shadow:none;margin-top:16px">
+            <h4>3. Itens desta venda</h4><div id="crm-pos-lines" class="crm-lines"><div class="empty">Nenhum produto adicionado.</div></div>
             <div class="crm-grid"><label class="field"><span>Desconto total (R$)</span><input id="crm-pos-discount" type="number" min="0" step="0.01" value="0"></label><label class="field"><span>Frete (R$)</span><input id="crm-pos-shipping" type="number" min="0" step="0.01" value="0"></label></div>
             <div class="crm-grid"><label class="field"><span>Forma de pagamento</span><select id="crm-pos-method"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Outro</option></select></label><label class="field"><span>Situação do pagamento</span><select id="crm-pos-paid"><option value="paid">Já pago</option><option value="pending_payment">Pendente</option></select></label></div>
-            <label class="field"><span>Observações do pedido</span><textarea id="crm-pos-notes" maxlength="1000" placeholder="Detalhes combinados com o cliente"></textarea></label>
+            <label class="field"><span>Observações gerais da venda</span><textarea id="crm-pos-notes" maxlength="1500" placeholder="Informações sobre o pedido inteiro"></textarea></label>
             <div id="crm-pos-total" class="crm-item"><strong>Total: R$ 0,00</strong></div>
-            <button class="btn btn-primary" type="submit" id="crm-pos-submit">Salvar venda presencial</button>
-          </form>
+            <button class="btn btn-primary" type="button" id="crm-pos-submit" onclick="createPosOrder(event)">Finalizar e salvar venda</button>
+          </div>
         </div>
-      </section>
-      <section id="tab-requests" class="hidden">
-        <div class="crm-grid">
-          <div class="card"><h3>🧩 Nova encomenda personalizada</h3><p class="muted" style="font-size:13px;margin-bottom:12px">Registre a ideia do cliente, imagens de referência e detalhes para avaliar manualmente.</p>
+        <div class="crm-grid" style="max-width:1050px;margin:0 auto">
+          <div class="card"><h3>🧩 Registrar encomenda para avaliar</h3><p class="muted" style="font-size:13px">Para pedidos personalizados que ainda precisam ser analisados ou orçados, sem confirmar uma venda.</p>
             <form id="crm-request-form" onsubmit="saveCustomRequest(event)">
               <label class="field"><span>Cliente cadastrado (opcional)</span><select id="crm-r-customer" onchange="fillCrmRequestCustomer()"><option value="">Cliente avulso / preencher abaixo</option></select></label>
-              <label class="field"><span>Nome do cliente *</span><input id="crm-r-name" required maxlength="100" placeholder="Nome"></label>
-              <label class="field"><span>Telefone / WhatsApp</span><input id="crm-r-phone" maxlength="20" placeholder="Telefone"></label>
-              <label class="field"><span>O que o cliente deseja? *</span><textarea id="crm-r-description" required maxlength="3000" placeholder="Descreva a peça, finalidade e detalhes pedidos"></textarea></label>
-              <div class="crm-grid"><label class="field"><span>Quantidade</span><input id="crm-r-qty" type="number" min="1" max="999" value="1"></label><label class="field"><span>Cor desejada</span><input id="crm-r-color" maxlength="80" placeholder="Ex.: verde escuro"></label></div>
-              <label class="field"><span>Medidas / especificações (se houver)</span><input id="crm-r-measures" maxlength="300" placeholder="Ex.: 12 x 8 x 5 cm"></label>
-              <label class="field"><span>Imagens de referência</span><input id="crm-r-images" type="file" accept="image/*" multiple><small class="crm-muted">Até 5 imagens. Evite enviar documentos pessoais.</small></label>
-              <label class="field"><span>Orçamento estimado (R$)</span><input id="crm-r-price" type="number" min="0" step="0.01" placeholder="Deixe vazio se ainda não souber"></label>
-              <label class="field"><span>Observações internas</span><textarea id="crm-r-notes" maxlength="1500" placeholder="Prazo desejado, referências, limitações etc."></textarea></label>
-              <button class="btn btn-primary" type="submit" id="crm-r-submit">Salvar encomenda</button>
+              <label class="field"><span>Nome do cliente *</span><input id="crm-r-name" required maxlength="100" placeholder="Nome"></label><label class="field"><span>Telefone / WhatsApp</span><input id="crm-r-phone" maxlength="20" placeholder="Telefone"></label>
+              <label class="field"><span>O que o cliente deseja? *</span><textarea id="crm-r-description" required maxlength="3000" placeholder="Descreva a peça e os detalhes pedidos"></textarea></label>
+              <div class="crm-grid"><label class="field"><span>Quantidade</span><input id="crm-r-qty" type="number" min="1" max="999" value="1"></label><label class="field"><span>Cor desejada</span><input id="crm-r-color" maxlength="80"></label></div>
+              <label class="field"><span>Medidas / especificações</span><input id="crm-r-measures" maxlength="300" placeholder="Ex.: 12 x 8 x 5 cm"></label><label class="field"><span>Imagens de referência</span><input id="crm-r-images" type="file" accept="image/*" multiple><small class="crm-muted">Até 5 imagens.</small></label>
+              <label class="field"><span>Orçamento estimado (R$)</span><input id="crm-r-price" type="number" min="0" step="0.01"></label><label class="field"><span>Observações internas</span><textarea id="crm-r-notes" maxlength="1500"></textarea></label>
+              <button class="btn btn-outline" type="submit" id="crm-r-submit">Salvar encomenda para análise</button>
             </form>
           </div>
-          <div class="card"><h3>Solicitações recebidas</h3><p class="muted" style="font-size:13px">Atualize o status conforme analisar e conversar com o cliente.</p><div id="crm-requests-list" class="crm-list"><div class="empty">Carregando solicitações…</div></div></div>
+          <div class="card"><h3>Encomendas em análise</h3><div id="crm-requests-list" class="crm-list"><div class="empty">Carregando…</div></div></div>
         </div>
       </section>
     </div>
@@ -3267,7 +3283,7 @@ window.logoutAdmin = async function () {
 };
 window.switchTab = function (name) {
   document.querySelectorAll(".tab[data-tab]").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === name));
-  ["overview", "orders", "products", "kits", "reports", "customers", "pos", "requests"].forEach(tab => byId(`tab-${tab}`).classList.toggle("hidden", name !== tab));
+  ["overview", "orders", "products", "kits", "reports", "pos"].forEach(tab => byId(`tab-${tab}`).classList.toggle("hidden", name !== tab));
   if (name === "reports") renderSalesReport();
   if (name === "kits") renderKitProductPicker();
   if (["customers", "pos", "requests"].includes(name)) loadCrmData();
@@ -3390,7 +3406,11 @@ function renderAdminOrders() {
       const kitNote = item.isKit && Array.isArray(item.kitItems) ? `<small style="display:block;color:var(--muted)">Combo: ${item.kitItems.map(part=>`${part.qty}× ${esc(part.name)}`).join(", ")}</small>` : "";
       const kitColorsNote = item.isKit && Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${item.kitColorDetails.map(entry=>`${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ")}</small>` : item.isKit && item.kitColors && typeof item.kitColors === "object" ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${Object.entries(item.kitColors).map(([productId,color])=>`${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ")}</small>` : "";
       const itemColorNote = item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : "";
-      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${itemColorNote}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
+      const itemNotes = item.notes ? `<small style="display:block;color:var(--muted)">Observações: ${esc(item.notes)}</small>` : "";
+      const itemDesc = item.description ? `<small style="display:block;color:var(--muted)">${esc(item.description)}</small>` : "";
+      const customTag = item.isCustom ? `<small style="display:block;color:var(--green-dark)">Produto avulso · não publicado na loja</small>` : "";
+      const itemImage = item.imageUrl && safeImageURL(item.imageUrl) ? `<small style="display:block"><a href="${esc(item.imageUrl)}" target="_blank" rel="noopener">Ver imagem do item</a></small>` : "";
+      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${customTag}${itemColorNote}${itemDesc}${itemNotes}${itemImage}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
     }).join("");
     const shippingButton = shippingPending
       ? `<button class="btn btn-outline btn-sm" onclick="setShippingFee('${esc(order.id)}')">Definir frete</button>` : `<span class="muted" style="font-size:12px">Frete: ${order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</span>`;
@@ -3536,20 +3556,20 @@ function renderCrmCustomers() {
   const box = byId("crm-customers-list"); if (!box) return;
   const term = (byId("crm-c-search")?.value || "").trim().toLowerCase();
   const rows = crmCustomers.filter(c => [c.name,c.phone,c.email].some(v => String(v||"").toLowerCase().includes(term)));
-  box.innerHTML = rows.length ? rows.map(c => `<article class="crm-item"><div class="crm-item-head"><strong>${esc(c.name || "Cliente")}</strong><span class="crm-muted">${esc(c.phone || "")}</span></div><div class="crm-muted">${esc(c.email || "Sem e-mail")} ${c.cpf ? "· CPF cadastrado" : ""}</div><div class="crm-muted">${esc(c.address || "Endereço não informado")} ${c.cep ? "· CEP " + esc(c.cep) : ""}</div><div class="crm-actions"><button type="button" class="btn btn-outline btn-sm" onclick="useCrmCustomer('${esc(c.id)}','pos')">Nova venda</button><button type="button" class="btn btn-outline btn-sm" onclick="useCrmCustomer('${esc(c.id)}','request')">Nova encomenda</button></div></article>`).join("") : '<div class="empty">Nenhum cliente encontrado.</div>';
+  box.innerHTML = rows.length ? rows.map(c => `<article class="crm-item"><div class="crm-item-head"><strong>${esc(c.name || "Cliente")}</strong><span class="crm-muted">${esc(c.phone || "")}</span></div><div class="crm-muted">${esc(c.email || "Sem e-mail")} ${c.cpf ? "· CPF cadastrado" : ""}</div><div class="crm-muted">${esc(c.address || "Endereço não informado")} ${c.cep ? "· CEP " + esc(c.cep) : ""}</div><div class="crm-actions"><button type="button" class="btn btn-outline btn-sm" onclick="useCrmCustomer('${esc(c.id)}','pos')">Nova venda</button><button type="button" class="btn btn-outline btn-sm" onclick="useCrmCustomer('${esc(c.id)}','request')">Usar em encomenda</button></div></article>`).join("") : '<div class="empty">Nenhum cliente encontrado.</div>';
 }
 window.saveCrmCustomer = async function(event) {
   event.preventDefault(); if (!(await userIsAdmin())) return;
   const button=byId("crm-c-save"); button.disabled=true; button.textContent="Salvando…";
   const data={name:byId("crm-c-name").value.trim(),phone:byId("crm-c-phone").value.trim(),email:byId("crm-c-email").value.trim(),cpf:byId("crm-c-cpf").value.replace(/\D/g,""),cep:byId("crm-c-cep").value.trim(),address:byId("crm-c-address").value.trim(),notes:byId("crm-c-notes").value.trim(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-  try { if(!data.name||!data.phone) throw new Error("Informe nome e telefone."); if(data.cpf && data.cpf.length!==11) throw new Error("Confira o CPF informado."); await addDoc(collection(db,"crmCustomers"),data); byId("crm-customer-form").reset(); await loadCrmData(true); showToast("Cliente cadastrado com sucesso!"); }
+  try { if(!data.name||!data.phone) throw new Error("Informe nome e telefone."); if(data.cpf && data.cpf.length!==11) throw new Error("Confira o CPF informado."); const newCustomer=await addDoc(collection(db,"crmCustomers"),data); byId("crm-customer-form").reset(); await loadCrmData(true); byId("crm-pos-customer").value=newCustomer.id; byId("crm-new-customer-details").open=false; showToast("Cliente cadastrado e selecionado para a venda!"); }
   catch(e){alert(firebaseMessage(e));} finally{button.disabled=false;button.textContent="Salvar cliente";}
 };
 window.fillCrmRequestCustomer = function(){const c=crmCustomers.find(x=>x.id===byId("crm-r-customer").value);if(c){byId("crm-r-name").value=c.name||"";byId("crm-r-phone").value=c.phone||"";}};
 window.useCrmCustomer = function(id, destination) {
   const c=crmCustomers.find(x=>x.id===id); if(!c)return;
   if(destination==="pos"){switchTab("pos");byId("crm-pos-customer").value=id;}
-  else {switchTab("requests");byId("crm-r-customer").value=id;byId("crm-r-name").value=c.name||"";byId("crm-r-phone").value=c.phone||"";}
+  else {switchTab("pos");byId("crm-r-customer").value=id;byId("crm-r-name").value=c.name||"";byId("crm-r-phone").value=c.phone||"";byId("crm-r-description").focus();}
 };
 function populateCrmProductSelect(){
   const select=byId("crm-pos-product"); if(!select)return;
@@ -3566,12 +3586,23 @@ window.addPosLine=function(){
   const p=products.find(x=>x.id===byId("crm-pos-product").value); if(!p){alert("Selecione um produto.");return;}
   const qty=Math.max(1,Math.min(99,Number(byId("crm-pos-qty").value)||1)); const price=Number(byId("crm-pos-price").value);
   if(!Number.isFinite(price)||price<0){alert("Informe um preço válido.");return;}
-  crmPosLines.push({productId:p.id,name:p.name,qty,price:roundMoney(price),color:byId("crm-pos-color").value||null,isKit:p.isKit===true,kitItems:Array.isArray(p.kitItems)?p.kitItems:[]});
+  crmPosLines.push({productId:p.id,name:p.name,qty,price:roundMoney(price),color:byId("crm-pos-color").value||null,notes:byId("crm-pos-item-notes").value.trim(),isKit:p.isKit===true,kitItems:Array.isArray(p.kitItems)?p.kitItems:[]});
+  byId("crm-pos-item-notes").value="";
   renderPosLines();
+};
+window.addExtraPosLine=async function(){
+  if(!(await userIsAdmin()))return;
+  const name=byId("crm-extra-name").value.trim(),price=Number(byId("crm-extra-price").value),qty=Math.max(1,Math.min(99,Number(byId("crm-extra-qty").value)||1));
+  if(!name){alert("Informe o nome do produto avulso.");return;}if(!Number.isFinite(price)||price<0){alert("Informe um preço válido.");return;}
+  const button=byId("crm-extra-add"),file=byId("crm-extra-image").files?.[0];button.disabled=true;button.textContent="Adicionando…";
+  try{let imageUrl=null;if(file)imageUrl=await uploadCloudinaryImage(file,5*1024*1024);
+    crmPosLines.push({productId:null,name,description:byId("crm-extra-desc").value.trim(),qty,price:roundMoney(price),color:byId("crm-extra-color").value.trim()||null,notes:byId("crm-extra-notes").value.trim(),imageUrl,isCustom:true,isKit:false,kitItems:[]});
+    ["crm-extra-name","crm-extra-desc","crm-extra-price","crm-extra-color","crm-extra-notes"].forEach(id=>byId(id).value="");byId("crm-extra-qty").value=1;byId("crm-extra-image").value="";renderPosLines();showToast("Produto avulso adicionado somente a esta venda.");
+  }catch(e){alert(firebaseMessage(e));}finally{button.disabled=false;button.textContent="＋ Adicionar produto avulso";}
 };
 function renderPosLines(){
   const box=byId("crm-pos-lines"); if(!box)return;
-  box.innerHTML=crmPosLines.length?crmPosLines.map((x,i)=>`<div class="crm-line"><span>${esc(x.name)} × ${x.qty}${x.color?" · "+esc(x.color):""}</span><strong>${fmt(x.price*x.qty)} <button type="button" class="icon-btn danger" onclick="removePosLine(${i})">×</button></strong></div>`).join(""):'<div class="empty">Nenhum produto adicionado.</div>';
+  box.innerHTML=crmPosLines.length?crmPosLines.map((x,i)=>`<div class="crm-line"><div style="min-width:0;flex:1"><strong>${esc(x.name)}</strong> × ${x.qty}${x.isCustom?' <span class="crm-muted">· Avulso</span>':""}${x.color?`<div class="crm-muted">Cor: ${esc(x.color)}</div>`:""}${x.description?`<div class="crm-muted">${esc(x.description)}</div>`:""}${x.notes?`<div class="crm-muted">Observações: ${esc(x.notes)}</div>`:""}${x.imageUrl?`<a href="${esc(x.imageUrl)}" target="_blank" rel="noopener">Ver imagem do item</a>`:""}</div><div style="text-align:right;white-space:nowrap"><strong>${fmt(x.price*x.qty)}</strong><br><button type="button" class="icon-btn danger" onclick="removePosLine(${i})">Remover</button></div></div>`).join(""):'<div class="empty">Nenhum produto adicionado.</div>';
   const subtotal=crmPosLines.reduce((a,x)=>a+x.price*x.qty,0),discount=Math.max(0,Number(byId("crm-pos-discount")?.value)||0),shipping=Math.max(0,Number(byId("crm-pos-shipping")?.value)||0),total=Math.max(0,subtotal-discount+shipping);
   byId("crm-pos-total").innerHTML=`<strong>Subtotal: ${fmt(subtotal)} · Total: ${fmt(total)}</strong>`;
 }
@@ -3582,13 +3613,13 @@ window.createPosOrder=async function(event){
   const customer=crmCustomers.find(c=>c.id===byId("crm-pos-customer").value);if(!customer){alert("Selecione um cliente cadastrado.");return;}if(!crmPosLines.length){alert("Adicione pelo menos um produto.");return;}
   const subtotal=roundMoney(crmPosLines.reduce((a,x)=>a+x.price*x.qty,0)),discount=roundMoney(Math.max(0,Number(byId("crm-pos-discount").value)||0)),shipping=roundMoney(Math.max(0,Number(byId("crm-pos-shipping").value)||0));if(discount>subtotal){alert("O desconto não pode ser maior que o subtotal.");return;}
   const total=roundMoney(subtotal-discount+shipping),orderId=`PL-P-${Date.now().toString().slice(-8)}`,paid=byId("crm-pos-paid").value==="paid";
-  const items=crmPosLines.map(x=>({productId:x.productId,name:x.name,price:x.price,qty:x.qty,quantityDiscountPercent:0,quantityDiscountAmount:0,lineTotal:roundMoney(x.price*x.qty),isKit:x.isKit,kitItems:x.kitItems,color:x.color,unitCost:null}));
-  const data={orderId,userId:null,customer:{name:customer.name,phone:customer.phone,cep:customer.cep||"",email:customer.email||"",address:customer.address||""},items,productIds:[...new Set(items.map(x=>x.productId))],subtotal,discountAmount:discount,couponCode:null,expressFee:0,isExpress:false,amountBeforeShipping:roundMoney(subtotal-discount),shippingFee:shipping,total,shippingStatus:shipping?"quoted":"free",paymentStatus:paid?"paid":"pending_payment",paymentMethod:byId("crm-pos-method").value,status:"novo",reviewed:false,origin:"presencial",internalNotes:byId("crm-pos-notes").value.trim(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const items=crmPosLines.map(x=>({...(x.productId?{productId:x.productId}:{}),name:x.name,description:x.description||"",price:x.price,qty:x.qty,quantityDiscountPercent:0,quantityDiscountAmount:0,lineTotal:roundMoney(x.price*x.qty),isKit:x.isKit,kitItems:x.kitItems,color:x.color,notes:x.notes||"",imageUrl:x.imageUrl||null,isCustom:x.isCustom===true,unitCost:null}));
+  const data={orderId,userId:null,customer:{name:customer.name,phone:customer.phone,cep:customer.cep||"",email:customer.email||"",address:customer.address||""},items,productIds:[...new Set(items.map(x=>x.productId).filter(Boolean))],subtotal,discountAmount:discount,couponCode:null,expressFee:0,isExpress:false,amountBeforeShipping:roundMoney(subtotal-discount),shippingFee:shipping,total,shippingStatus:shipping?"quoted":"free",paymentStatus:paid?"paid":"pending_payment",paymentMethod:byId("crm-pos-method").value,status:"novo",reviewed:false,origin:"presencial",internalNotes:byId("crm-pos-notes").value.trim(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
   const button=byId("crm-pos-submit");button.disabled=true;button.textContent="Salvando…";
   try{
     const orderRef=doc(collection(db,"orders"));
     await runTransaction(db,async tx=>{
-      const refs=[...new Set(items.map(x=>x.productId))].map(id=>doc(db,"products",id));
+      const refs=[...new Set(items.map(x=>x.productId).filter(Boolean))].map(id=>doc(db,"products",id));
       const snaps=[];for(const ref of refs)snaps.push(await tx.get(ref));
       const qtyById=new Map();items.forEach(x=>qtyById.set(x.productId,(qtyById.get(x.productId)||0)+x.qty));
       if(paid)snaps.forEach((snap,i)=>{if(!snap.exists())return;const d=snap.data();if(d.stockQuantity!==null&&d.stockQuantity!==undefined&&d.stockQuantity!==""&&Number(d.stockQuantity)<(qtyById.get(refs[i].id)||0))throw new Error(`Estoque insuficiente para ${d.name||"um produto"}.`);});

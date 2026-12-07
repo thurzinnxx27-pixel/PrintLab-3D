@@ -1204,7 +1204,13 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
           <div class="crm-grid">
             <div class="card" style="box-shadow:none;background:var(--bg-soft)">
               <h4>1. Cliente</h4>
-              <label class="field"><span>Selecionar cliente cadastrado</span><select id="crm-pos-customer" required><option value="">Selecione um cliente</option></select></label>
+              <div class="card" style="box-shadow:none;background:var(--bg);padding:14px;margin-bottom:12px">
+                <label class="field"><span>Pesquisar conta pelo telefone / WhatsApp</span><input id="crm-pos-account-phone" type="tel" inputmode="tel" maxlength="20" placeholder="Digite o número usado no cadastro do site"></label>
+                <button type="button" class="btn btn-outline" id="crm-pos-account-search" onclick="searchPosAccountByPhone()">🔎 Pesquisar conta</button>
+                <div id="crm-pos-account-results" class="crm-list" style="margin-top:10px"><div class="crm-muted">Digite o telefone do cliente para localizar a conta dele.</div></div>
+                <div id="crm-pos-account-selected" class="crm-item" style="display:none;margin-top:10px"></div>
+                <small class="crm-muted">Ao selecionar uma conta, a venda ficará vinculada ao UID do cliente e aparecerá em Minha Conta → Meus Pedidos.</small>
+              </div>
               <details id="crm-new-customer-details" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;padding:8px 0">＋ Cadastrar novo cliente agora</summary>
                 <form id="crm-customer-form" onsubmit="saveCrmCustomer(event)" style="padding-top:10px">
                   <label class="field"><span>Nome completo *</span><input id="crm-c-name" required maxlength="100" placeholder="Nome do cliente"></label>
@@ -1414,6 +1420,7 @@ const CONFIG = Object.freeze({
 let products = [];
 let orders = [];
 let crmCustomers = [];
+let selectedPosAccount = null;
 let crmPosLines = [];
 let crmRequestFiles = [];
 let myOrders = [];
@@ -3546,6 +3553,32 @@ async function loadCrmData(force = false) {
   })();
   try { await crmLoadPromise; } finally { crmLoadPromise = null; }
 }
+function normalizePhoneForSearch(value){return String(value||"").replace(/\D/g,"");}
+window.searchPosAccountByPhone=async function(){
+  if(!(await userIsAdmin()))return;
+  const input=byId("crm-pos-account-phone"),box=byId("crm-pos-account-results"),button=byId("crm-pos-account-search");
+  const digits=normalizePhoneForSearch(input?.value);
+  if(digits.length<8){box.innerHTML='<div class="empty">Digite pelo menos 8 números para pesquisar.</div>';return;}
+  button.disabled=true;button.textContent="Pesquisando…";box.innerHTML='<div class="crm-muted">Procurando contas…</div>';
+  try{
+    // Os perfis ficam em users/{uid}; a leitura desta coleção é permitida somente a administradores nas regras do Firestore.
+    const snap=await getDocs(collection(db,"users"));
+    const matches=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>normalizePhoneForSearch(u.phone).includes(digits));
+    if(!matches.length){box.innerHTML='<div class="empty">Nenhuma conta encontrada com esse telefone. Confira o número ou peça ao cliente para completar o cadastro no site.</div>';return;}
+    box.innerHTML=matches.slice(0,10).map((u,i)=>`<article class="crm-item"><div class="crm-item-head"><strong>${esc(u.name||"Cliente")}</strong><span class="crm-muted">${esc(u.phone||"")}</span></div><div class="crm-muted">${esc(u.email||"Sem e-mail")}</div><button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="selectPosAccount(${i})">Selecionar esta conta</button></article>`).join("");
+    window._posAccountSearchResults=matches.slice(0,10);
+  }catch(e){console.error("Erro ao pesquisar contas por telefone",e);box.innerHTML='<div class="empty">Não foi possível pesquisar. Verifique as regras do Firestore.</div>';}
+  finally{button.disabled=false;button.textContent="🔎 Pesquisar conta";}
+};
+window.selectPosAccount=function(index){
+  const u=window._posAccountSearchResults?.[index];if(!u)return;
+  selectedPosAccount=u;
+  const selected=byId("crm-pos-account-selected");selected.style.display="block";
+  selected.innerHTML=`<div class="crm-item-head"><strong>✓ ${esc(u.name||"Cliente")}</strong><span class="badge badge-success">Conta selecionada</span></div><div class="crm-muted">${esc(u.phone||"")} · ${esc(u.email||"Sem e-mail")}</div><button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="clearPosAccountSelection()">Trocar conta</button>`;
+  byId("crm-pos-account-results").innerHTML='<div class="crm-muted">Conta vinculada à venda.</div>';
+};
+window.clearPosAccountSelection=function(){selectedPosAccount=null;byId("crm-pos-account-selected").style.display="none";byId("crm-pos-account-phone").value="";byId("crm-pos-account-results").innerHTML='<div class="crm-muted">Digite o telefone do cliente para localizar a conta dele.</div>';};
+
 function populateCrmCustomerSelects() {
   const options = '<option value="">Selecione um cliente cadastrado</option>' + crmCustomers.map(c => `<option value="${esc(c.id)}">${esc(c.name)} — ${esc(c.phone || "sem telefone")}</option>`).join("");
   const pos = byId("crm-pos-customer"), req = byId("crm-r-customer");
@@ -3610,11 +3643,12 @@ window.removePosLine=function(i){crmPosLines.splice(i,1);renderPosLines();};
 byId("crm-pos-discount")?.addEventListener("input",renderPosLines);byId("crm-pos-shipping")?.addEventListener("input",renderPosLines);
 window.createPosOrder=async function(event){
   event.preventDefault();if(!(await userIsAdmin()))return;
-  const customer=crmCustomers.find(c=>c.id===byId("crm-pos-customer").value);if(!customer){alert("Selecione um cliente cadastrado.");return;}if(!crmPosLines.length){alert("Adicione pelo menos um produto.");return;}
+  const customer=selectedPosAccount;if(!customer){alert("Pesquise o telefone e selecione a conta do cliente antes de finalizar a venda.");return;}if(!crmPosLines.length){alert("Adicione pelo menos um produto.");return;}
   const subtotal=roundMoney(crmPosLines.reduce((a,x)=>a+x.price*x.qty,0)),discount=roundMoney(Math.max(0,Number(byId("crm-pos-discount").value)||0)),shipping=roundMoney(Math.max(0,Number(byId("crm-pos-shipping").value)||0));if(discount>subtotal){alert("O desconto não pode ser maior que o subtotal.");return;}
   const total=roundMoney(subtotal-discount+shipping),orderId=`PL-P-${Date.now().toString().slice(-8)}`,paid=byId("crm-pos-paid").value==="paid";
   const items=crmPosLines.map(x=>({...(x.productId?{productId:x.productId}:{}),name:x.name,description:x.description||"",price:x.price,qty:x.qty,quantityDiscountPercent:0,quantityDiscountAmount:0,lineTotal:roundMoney(x.price*x.qty),isKit:x.isKit,kitItems:x.kitItems,color:x.color,notes:x.notes||"",imageUrl:x.imageUrl||null,isCustom:x.isCustom===true,unitCost:null}));
-  const data={orderId,userId:null,customer:{name:customer.name,phone:customer.phone,cep:customer.cep||"",email:customer.email||"",address:customer.address||""},items,productIds:[...new Set(items.map(x=>x.productId).filter(Boolean))],subtotal,discountAmount:discount,couponCode:null,expressFee:0,isExpress:false,amountBeforeShipping:roundMoney(subtotal-discount),shippingFee:shipping,total,shippingStatus:shipping?"quoted":"free",paymentStatus:paid?"paid":"pending_payment",paymentMethod:byId("crm-pos-method").value,status:"novo",reviewed:false,origin:"presencial",internalNotes:byId("crm-pos-notes").value.trim(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const customerAddress=[customer.street,customer.number,customer.complement,customer.neighborhood,customer.city,customer.state].filter(Boolean).join(", ");
+  const data={orderId,userId:customer.uid,customer:{name:customer.name||"Cliente",phone:customer.phone||"",cep:customer.cep||"",email:customer.email||"",address:customerAddress},items,productIds:[...new Set(items.map(x=>x.productId).filter(Boolean))],subtotal,discountAmount:discount,couponCode:null,expressFee:0,isExpress:false,amountBeforeShipping:roundMoney(subtotal-discount),shippingFee:shipping,total,shippingStatus:shipping?"quoted":"free",paymentStatus:paid?"paid":"pending_payment",paymentMethod:byId("crm-pos-method").value,status:"novo",reviewed:false,origin:"presencial",internalNotes:byId("crm-pos-notes").value.trim(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
   const button=byId("crm-pos-submit");button.disabled=true;button.textContent="Salvando…";
   try{
     const orderRef=doc(collection(db,"orders"));
@@ -3626,7 +3660,7 @@ window.createPosOrder=async function(event){
       tx.set(orderRef,data);
       if(paid)snaps.forEach((snap,i)=>{if(!snap.exists())return;const d=snap.data(),qty=qtyById.get(refs[i].id)||0,upd={soldCount:(Number(d.soldCount)||0)+qty,updatedAt:serverTimestamp()};if(d.stockQuantity!==null&&d.stockQuantity!==undefined&&d.stockQuantity!==""){upd.stockQuantity=Math.max(0,Number(d.stockQuantity)-qty);upd.soldOut=upd.stockQuantity===0||d.soldOut===true;}tx.update(refs[i],upd);});
     });
-    crmPosLines=[];byId("crm-pos-form").reset();byId("crm-pos-qty").value=1;renderPosLines();showToast(`Venda presencial ${orderId} registrada!`);switchTab("orders");
+    crmPosLines=[];selectedPosAccount=null;byId("crm-pos-account-phone").value="";byId("crm-pos-account-selected").style.display="none";byId("crm-pos-account-results").innerHTML='<div class="crm-muted">Digite o telefone do cliente para localizar a conta dele.</div>';byId("crm-pos-qty").value=1;renderPosLines();showToast(`Venda presencial ${orderId} registrada e vinculada à conta do cliente!`);switchTab("orders");
   }catch(e){alert(firebaseMessage(e));}finally{button.disabled=false;button.textContent="Salvar venda presencial";}
 };
 window.saveCustomRequest=async function(event){

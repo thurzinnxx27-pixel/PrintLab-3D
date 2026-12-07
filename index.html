@@ -3172,7 +3172,6 @@ function subscribeMyOrders() {
     if (!byId("client-dashboard").classList.contains("hidden")) renderClientOrders();
     if(activeModalProductId){const product=products.find(item=>item.id===activeModalProductId);if(product)renderProductReviewsInModal(product);}
   }, error => console.error("Erro ao carregar pedidos do cliente:", error));
-}
   if(!unsubMyCustomRequests){
     unsubMyCustomRequests=onSnapshot(query(collection(db,"customRequests"),where("userId","==",currentUser.uid)),snapshot=>{
       myCustomRequests=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));

@@ -1139,7 +1139,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <div class="card" style="margin-bottom:16px"><h3>Visão geral da PrintLab 3D</h3><p class="muted" style="font-size:13px">Indicadores atualizados com os dados do site.</p><div id="admin-overview-content"><div class="empty">Carregando indicadores…</div></div></div>
       </section>
       <section id="tab-orders" class="hidden">
-        <div class="filters"><select id="order-filter" onchange="renderAdminOrders()"><option value="all">Todos os pedidos</option><option value="novo">Novos</option><option value="producao">Em produção</option><option value="enviado">Enviados</option><option value="concluido">Concluídos</option></select></div>
+        <div class="filters"><select id="order-filter" onchange="renderAdminOrders()"><option value="all">Todos os pedidos</option><option value="novo">Novos</option><option value="producao">Em produção</option><option value="enviado">Enviados</option><option value="concluido">Concluídos</option><option value="cancelado">Cancelados</option></select></div>
         <div id="orders-list"></div>
       </section>
       <section id="tab-products" class="hidden">
@@ -1504,7 +1504,8 @@ const STATUS = {
   novo: { label: "Novo / aguardando pagamento", cls: "st-novo" },
   producao: { label: "Em produção", cls: "st-producao" },
   enviado: { label: "Enviado", cls: "st-enviado" },
-  concluido: { label: "Concluído / entregue", cls: "st-concluido" }
+  concluido: { label: "Concluído / entregue", cls: "st-concluido" },
+  cancelado: { label: "Cancelado pelo cliente", cls: "st-novo" }
 };
 
 function byId(id) { return document.getElementById(id); }
@@ -3244,17 +3245,46 @@ function renderClientOrders() {
     const reviewButton = order.status === "concluido"
       ? `<button class="btn btn-outline btn-sm" style="margin-top:12px;border-color:#F59E0B;color:#B45309" data-review-id="${esc(order.id)}" data-review-number="${esc(order.orderId || order.id)}">${order.reviewed ? "✏️ Editar avaliação" : "⭐ Avaliar pedido"}</button>`
       : "";
+    const canCustomerCancel = order.status === "novo" && order.paymentStatus !== "paid" && !order.cancelledAt;
+    const cancelButton = canCustomerCancel
+      ? `<button class="btn btn-outline btn-sm" style="margin-top:10px;border-color:#DC2626;color:#DC2626" data-cancel-order="${esc(order.id)}">Cancelar pedido</button>`
+      : order.status === "cancelado" ? '<div style="margin-top:10px;color:#B91C1C;font-size:12px;font-weight:700">✕ Pedido cancelado</div>' : "";
     const express = order.isExpress ? '<span class="badge badge-express" style="margin-left:8px">⚡ EXPRESSO</span>' : "";
     const pixPanel = !shippingPending && order.paymentStatus !== "paid"
       ? `<div style="margin-top:14px;padding:14px;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;text-align:left;max-width:320px"><strong style="display:block;color:var(--green-dark);margin-bottom:6px">💚 Pronto para pagar via Pix</strong><div style="font-size:12px;margin-bottom:8px">Chave Pix: <strong>${esc(CONFIG.pixKey)}</strong></div><div style="font-size:13px;margin-bottom:10px">Valor: <strong>${fmt(order.total)}</strong></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" data-copy-order-pix-key>Copiar chave Pix</button><button class="btn btn-outline btn-sm" data-copy-order-pix-total="${Number(order.total).toFixed(2)}">Copiar valor</button></div><p style="font-size:11px;margin:9px 0 0;color:var(--text-muted)">Depois do pagamento, envie o comprovante pelo WhatsApp para a loja.</p></div>`
       : order.paymentStatus === "paid" ? '<div style="margin-top:12px;color:var(--green-dark);font-size:12px;font-weight:700">✓ Pagamento confirmado</div>' : "";
-    return `<div class="client-order"><div class="client-order-info"><h4>Pedido ${esc(order.orderId || order.id)} ${express}</h4><p>Realizado em ${date}</p><div class="status-line"><span class="status-dot" style="background:${status.text}"></span><span class="badge" style="background:${status.color};color:${status.text}">${status.label}</span></div><div class="pl-order-heading">Acompanhamento do pedido</div>${orderTimelineHTML(order)}${reviewButton}</div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end"><strong style="display:block;font-size:16px;margin-bottom:8px">${total}</strong><button class="btn-buy-again" data-buy-again-id="${esc(order.id)}">Comprar novamente</button>${pixPanel}</div></div>`;
+    const displayedStatus = order.status === "cancelado" ? { label: "Cancelado", color: "#FEE2E2", text: "#B91C1C" } : status;
+    return `<div class="client-order"><div class="client-order-info"><h4>Pedido ${esc(order.orderId || order.id)} ${express}</h4><p>Realizado em ${date}</p><div class="status-line"><span class="status-dot" style="background:${displayedStatus.text}"></span><span class="badge" style="background:${displayedStatus.color};color:${displayedStatus.text}">${displayedStatus.label}</span></div>${order.status === "cancelado" ? '<p style="margin-top:10px;color:#B91C1C;font-size:12px">Este pedido foi cancelado.</p>' : `<div class="pl-order-heading">Acompanhamento do pedido</div>${orderTimelineHTML(order)}`}${reviewButton}${cancelButton}</div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end"><strong style="display:block;font-size:16px;margin-bottom:8px">${total}</strong>${order.status !== "cancelado" ? `<button class="btn-buy-again" data-buy-again-id="${esc(order.id)}">Comprar novamente</button>${pixPanel}` : ""}</div></div>`;
   }).join("");
   list.querySelectorAll("[data-review-id]").forEach(button => button.addEventListener("click", () => openReviewModal(button.dataset.reviewId, button.dataset.reviewNumber)));
   list.querySelectorAll("[data-buy-again-id]").forEach(button => button.addEventListener("click", () => window.buyAgain(button.dataset.buyAgainId)));
+  list.querySelectorAll("[data-cancel-order]").forEach(button => button.addEventListener("click", () => window.cancelMyOrder(button.dataset.cancelOrder)));
   list.querySelectorAll("[data-copy-order-pix-key]").forEach(button => button.addEventListener("click", () => copyText(CONFIG.pixKey, "Chave Pix copiada.")));
   list.querySelectorAll("[data-copy-order-pix-total]").forEach(button => button.addEventListener("click", () => copyText(button.dataset.copyOrderPixTotal, "Valor copiado.")));
 }
+window.cancelMyOrder = async function (id) {
+  if (!currentUser) { showToast("Entre na sua conta para cancelar um pedido."); return; }
+  const order = myOrders.find(item => item.id === id);
+  if (!order || order.userId !== currentUser.uid) { showToast("Não foi possível localizar este pedido."); return; }
+  if (order.status !== "novo" || order.paymentStatus === "paid") {
+    showToast("Este pedido não pode mais ser cancelado diretamente pelo site. Fale com a loja.");
+    return;
+  }
+  if (!confirm(`Tem certeza de que deseja cancelar o pedido ${order.orderId || order.id}? Essa ação não poderá ser desfeita.`)) return;
+  try {
+    await updateDoc(doc(db, "orders", id), {
+      status: "cancelado",
+      cancelledAt: serverTimestamp(),
+      cancelledBy: currentUser.uid,
+      updatedAt: serverTimestamp()
+    });
+    showToast("Pedido cancelado com sucesso.");
+  } catch (error) {
+    console.error("Erro ao cancelar pedido:", error);
+    alert("Não foi possível cancelar o pedido. Atualize as regras do Firestore com o arquivo de regras atualizado e tente novamente.");
+  }
+};
+
 window.buyAgain = function (id) {
   const order = myOrders.find(item => item.id === id);
   if (!order) return;
@@ -3272,7 +3302,7 @@ function subscribeProducts() {
   if (unsubProducts) unsubProducts();
   unsubProducts = onSnapshot(collection(db, "products"), snapshot => {
     products = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    renderCategories(); renderProducts(); renderProductSearchSuggestions(productSearchTerm); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
+    renderCategories(); renderProducts(); renderProductSearchSuggestions(productSearchTerm); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderRecentlyViewed(true); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
   }, error => {
     console.error("Erro ao carregar produtos:", error);
     showToast("Não foi possível carregar os produtos.");

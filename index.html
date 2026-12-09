@@ -908,6 +908,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <span style="font-size:13px; font-weight:600; display:block; margin-bottom:8px;">Escolha o tamanho:</span>
         <div class="size-selector" id="modal-sizes"></div>
       </div>
+      <div id="modal-keychain-name-container" class="hidden" style="margin:0 0 16px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft)">
+        <label for="modal-keychain-name" style="display:block;font-size:13px;font-weight:700;margin-bottom:7px">✍️ Qual nome você deseja no chaveiro?</label>
+        <input id="modal-keychain-name" type="text" maxlength="24" autocomplete="off" placeholder="Digite o nome para personalizar" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit">
+        <small class="muted" style="display:block;margin-top:6px;font-size:11px">Confira a escrita antes de adicionar ao carrinho. Máximo de 24 caracteres.</small>
+      </div>
       <div id="modal-kit-colors-container" class="hidden" style="margin-bottom:16px">
         <span style="font-size:13px;font-weight:700;display:block;margin-bottom:9px">🎨 Escolha a cor de cada produto do kit:</span>
         <div id="modal-kit-colors" style="display:grid;gap:12px"></div>
@@ -2138,7 +2143,7 @@ function bindProductCards(grid) {
   grid.querySelectorAll("[data-open-product]").forEach(card => card.addEventListener("click", () => openModal(card.dataset.openProduct)));
   grid.querySelectorAll("[data-fav-id]").forEach(button => button.addEventListener("click", event => toggleFav(button.dataset.favId, event)));
   grid.querySelectorAll("[data-choose-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); openModal(button.dataset.chooseId); }));
-  grid.querySelectorAll("[data-add-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); addToCart(button.dataset.addId, null, null, null, button); }));
+  grid.querySelectorAll("[data-add-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); const product = products.find(item => item.id === button.dataset.addId); if (requiresKeychainName(product)) window.openModal(button.dataset.addId); else addToCart(button.dataset.addId, null, null, null, button); }));
 }
 function renderProducts() {
   const grid = byId("product-grid");
@@ -2250,6 +2255,12 @@ window.openModal = function (id) {
   byId("modal-cat").textContent = product.category || "Geral";
   byId("modal-title").textContent = product.name;
   byId("modal-desc").textContent = product.description || "Sem descrição.";
+  const keychainNameBox = byId("modal-keychain-name-container");
+  const keychainNameInput = byId("modal-keychain-name");
+  const needsKeychainName = requiresKeychainName(product);
+  keychainNameBox.classList.toggle("hidden", !needsKeychainName);
+  keychainNameInput.value = "";
+  keychainNameInput.required = needsKeychainName;
   if (product.isKit && Array.isArray(product.kitItems) && product.kitItems.length) {
     byId("modal-desc").textContent += "\n\nEste combo inclui: " + product.kitItems.map(item => `${item.qty}× ${item.name}`).join(", ");
   }
@@ -2315,7 +2326,13 @@ window.addToCartFromModal = function () {
   if (!activeModalProductId) return;
   const product = products.find(item => item.id === activeModalProductId);
   if (!product || productStockState(product).soldOut) return;
-  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"), product.isKit ? { ...activeKitColors } : null);
+  const personalizationName = requiresKeychainName(product) ? byId("modal-keychain-name").value.trim() : "";
+  if (requiresKeychainName(product) && !personalizationName) {
+    byId("modal-keychain-name").focus();
+    showToast("Digite o nome que será colocado no chaveiro.");
+    return;
+  }
+  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"), product.isKit ? { ...activeKitColors } : null, personalizationName);
   byId("product-modal").classList.remove("open");
 };
 
@@ -2396,9 +2413,13 @@ window.submitProductReview=async function(){
 };
 
 // Cart
-function getCartItemKey(id, color, size, kitColors = null) {
+function getCartItemKey(id, color, size, kitColors = null, personalizationName = "") {
   const normalizedKitColors = kitColors && typeof kitColors === "object" ? Object.keys(kitColors).sort().map(key => [key, kitColors[key]]) : [];
-  return `${id}_${color || "padrao"}_${size || "padrao"}_${JSON.stringify(normalizedKitColors)}`;
+  return `${id}_${color || "padrao"}_${size || "padrao"}_${JSON.stringify(normalizedKitColors)}_${String(personalizationName || "").trim().toLocaleLowerCase("pt-BR")}`;
+}
+function requiresKeychainName(product) {
+  const label = `${product?.name || ""} ${product?.description || ""}`;
+  return /chaveiro/i.test(label) && /(personaliz|nome)/i.test(label);
 }
 
 const FIXED_QUANTITY_DISCOUNTS = [
@@ -2443,19 +2464,21 @@ function animateProductToCart(sourceElement) {
   ], { duration:620, easing:"cubic-bezier(.22,.75,.25,1)" });
   animation.onfinish = () => flyer.remove();
 }
-window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null, kitColors = null) {
+window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null, kitColors = null, personalizationName = "") {
   const product = products.find(item => item.id === id);
   if (!product || productStockState(product).soldOut) return;
+  if (requiresKeychainName(product) && !String(personalizationName || "").trim()) { showToast("Informe o nome para personalizar o chaveiro."); return; }
   const chosenPrice = price === null || price === undefined ? Number(product.price) : Number(price);
-  const key = getCartItemKey(id, color, size, kitColors);
-  const existing = cart.find(item => getCartItemKey(item.id, item.color, item.size, item.kitColors) === key);
+  const cleanPersonalizationName = String(personalizationName || "").trim().slice(0,24);
+  const key = getCartItemKey(id, color, size, kitColors, cleanPersonalizationName);
+  const existing = cart.find(item => getCartItemKey(item.id, item.color, item.size, item.kitColors, item.personalizationName) === key);
   const stockLimit = product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity !== "" ? Number(product.stockQuantity) : 50;
   if (existing) {
     if (existing.qty >= stockLimit) { showToast("Você já adicionou todas as unidades disponíveis."); return; }
     existing.qty = Math.min(50, existing.qty + 1);
   } else {
     if (stockLimit < 1) { showToast("Este produto está esgotado."); return; }
-    cart.push({ id, color, size, kitColors: kitColors && Object.keys(kitColors).length ? { ...kitColors } : null, price: chosenPrice, qty: 1 });
+    cart.push({ id, color, size, kitColors: kitColors && Object.keys(kitColors).length ? { ...kitColors } : null, personalizationName: cleanPersonalizationName || null, price: chosenPrice, qty: 1 });
   }
   saveCart(); renderCart();
   animateProductToCart(sourceElement || byId("modal-main-img"));
@@ -2527,6 +2550,7 @@ function renderCart() {
       const image = productImages(product)[0];
       const color = item.color ? `<span style="color:var(--muted);font-size:11px;display:block">Cor: ${esc(item.color)}</span>` : "";
       const size = item.size ? `<span style="color:var(--muted);font-size:11px;display:block">Tam: ${esc(item.size)}</span>` : "";
+      const personalizationLine = item.personalizationName ? `<span style="color:var(--green-dark);font-size:12px;font-weight:700;display:block">Nome para o chaveiro: ${esc(item.personalizationName)}</span>` : "";
       const kitColorLines = item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId, selectedColor]) => {
         const component = products.find(entry => entry.id === productId);
         return `<span style="color:var(--muted);font-size:11px;display:block">${esc(component?.name || "Item do kit")}: ${esc(selectedColor)}</span>`;
@@ -2534,7 +2558,7 @@ function renderCart() {
       const line = cartLineTotals(item);
       const discountHint = line.percent > 0 ? `<span style="display:block;color:var(--green-dark);font-size:11px">${line.percent}% de desconto por quantidade · economize ${fmt(line.discount)}</span>` : product.isKit ? '<span style="display:block;color:var(--muted);font-size:11px">Preço especial do combo</span>' : "";
       return `<div class="cart-item"><div class="cart-item-img">${image ? `<img src="${esc(image)}" alt="">` : placeholderHTML()}</div>
-        <div class="cart-item-info"><strong>${esc(product.name)}</strong>${color}${size}${kitColorLines}<span>${fmt(item.price)} cada</span>${discountHint}<strong style="font-size:12px">${fmt(line.total)}</strong></div>
+        <div class="cart-item-info"><strong>${esc(product.name)}</strong>${color}${size}${personalizationLine}${kitColorLines}<span>${fmt(item.price)} cada</span>${discountHint}<strong style="font-size:12px">${fmt(line.total)}</strong></div>
         <div class="qty"><button type="button" onclick="decQty(${index})" aria-label="Diminuir">−</button><span>${Number(item.qty)}</span><button type="button" onclick="incQty(${index})" aria-label="Aumentar">+</button></div>
         <button type="button" class="remove-btn" onclick="removeItem(${index})" aria-label="Remover">✕</button></div>`;
     }).join("");
@@ -2633,7 +2657,8 @@ async function submitOrder() {
         kitColorDetails: item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => ({ productId, productName: products.find(p=>p.id===productId)?.name || "Item do kit", color })) : [],
         unitCost: product && Number.isFinite(Number(product.unitCost)) ? Number(product.unitCost) : null,
         color: item.color || null,
-        size: item.size || null
+        size: item.size || null,
+        personalizationName: item.personalizationName || null
       };
     });
     const orderData = {
@@ -2697,7 +2722,7 @@ function renderReceipt(order, customer) {
   const whatsapp = waLink(CONFIG.whatsappAdmin, message);
   const receiptItems = (order.items || []).map(item => {
     const kitColors = Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? item.kitColorDetails.map(entry => `${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ") : item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => `${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ") : "";
-    return `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><strong>${Number(item.qty)||1}× ${esc(item.name)}</strong>${kitColors ? `<small style="display:block;color:var(--muted)">${kitColors}</small>` : item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : ""}</div>`;
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><strong>${Number(item.qty)||1}× ${esc(item.name)}</strong>${item.personalizationName ? `<small style="display:block;color:var(--green-dark);font-weight:700">Nome para personalização: ${esc(item.personalizationName)}</small>` : ""}${kitColors ? `<small style="display:block;color:var(--muted)">${kitColors}</small>` : item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : ""}</div>`;
   }).join("");
   byId("cart-step-3").innerHTML = `<div class="order-success-screen" style="text-align:center;padding:24px 0"><div class="order-success-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><h3 style="font-size:21px;margin-bottom:8px">Pedido recebido com sucesso!</h3><p class="muted" style="font-size:14px;margin-bottom:5px">Obrigado, ${esc((customer.name || "Cliente").split(" ")[0])}.</p><div style="font-size:12px;color:var(--muted);margin-bottom:18px">Número do pedido</div><div style="display:inline-flex;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);font-weight:800;letter-spacing:.04em;margin-bottom:18px">${esc(order.orderId)}</div><div style="background:var(--bg-soft);border-radius:12px;padding:14px;text-align:left;font-size:14px"><strong style="display:block;margin-bottom:4px">Resumo do pedido</strong>${receiptItems}<div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Produtos, desconto e produção</span><strong>${fmt(order.amountBeforeShipping)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">Frete</span><strong>${shippingPending ? "A confirmar" : order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</strong></div>${selectedServiceText}${deliveryText}${!shippingPending ? `<div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);font-weight:800"><span>Total</span><span>${fmt(total)}</span></div>` : ""}</div><div class="order-next-steps"><div class="order-next-step"><span class="step-icon">📨</span><span><strong>1. Pedido recebido</strong><br><span class="muted">Seu pedido já chegou para a PrintLab 3D.</span></span></div><div class="order-next-step"><span class="step-icon">🚚</span><span><strong>2. Frete a combinar</strong><br><span class="muted">Vamos calcular o frete e informar o valor pelo WhatsApp.</span></span></div><div class="order-next-step"><span class="step-icon">💚</span><span><strong>3. Pagamento e produção</strong><br><span class="muted">Depois da confirmação do Pix, seu pedido segue para produção.</span></span></div></div>${paymentBlock}${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full" style="margin-top:16px;background:#25D366">Falar pelo WhatsApp</a>` : ""}<button type="button" class="btn btn-ghost w-full" style="margin-top:8px" onclick="closeCart();setCartStep(1)">Continuar comprando</button></div>`;
   if (!shippingPending) {
@@ -3234,10 +3259,10 @@ window.buyAgain = function (id) {
   const order = myOrders.find(item => item.id === id);
   if (!order) return;
   order.items.forEach(item => {
-    const key = getCartItemKey(item.id, item.color, item.size, item.kitColors);
-    const existing = cart.find(entry => getCartItemKey(entry.id, entry.color, entry.size, entry.kitColors) === key);
+    const key = getCartItemKey(item.id, item.color, item.size, item.kitColors, item.personalizationName);
+    const existing = cart.find(entry => getCartItemKey(entry.id, entry.color, entry.size, entry.kitColors, entry.personalizationName) === key);
     if (existing) existing.qty = Math.min(50, existing.qty + Number(item.qty));
-    else cart.push({ id: item.id, color: item.color || null, size: item.size || null, kitColors: item.kitColors || null, price: item.price, qty: Number(item.qty) });
+    else cart.push({ id: item.id, color: item.color || null, size: item.size || null, kitColors: item.kitColors || null, personalizationName: item.personalizationName || null, price: item.price, qty: Number(item.qty) });
   });
   saveCart(); renderCart(); openCart(); showToast("Itens adicionados ao carrinho!");
 };
@@ -3444,11 +3469,12 @@ function renderAdminOrders() {
       const kitNote = item.isKit && Array.isArray(item.kitItems) ? `<small style="display:block;color:var(--muted)">Combo: ${item.kitItems.map(part=>`${part.qty}× ${esc(part.name)}`).join(", ")}</small>` : "";
       const kitColorsNote = item.isKit && Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${item.kitColorDetails.map(entry=>`${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ")}</small>` : item.isKit && item.kitColors && typeof item.kitColors === "object" ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${Object.entries(item.kitColors).map(([productId,color])=>`${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ")}</small>` : "";
       const itemColorNote = item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : "";
+      const personalizationNote = item.personalizationName ? `<small style="display:block;color:var(--green-dark);font-weight:700">Nome para personalização: ${esc(item.personalizationName)}</small>` : "";
       const itemNotes = item.notes ? `<small style="display:block;color:var(--muted)">Observações: ${esc(item.notes)}</small>` : "";
       const itemDesc = item.description ? `<small style="display:block;color:var(--muted)">${esc(item.description)}</small>` : "";
       const customTag = item.isCustom ? `<small style="display:block;color:var(--green-dark)">Produto avulso · não publicado na loja</small>` : "";
       const itemImage = item.imageUrl && safeImageURL(item.imageUrl) ? `<small style="display:block"><a href="${esc(item.imageUrl)}" target="_blank" rel="noopener">Ver imagem do item</a></small>` : "";
-      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${customTag}${itemColorNote}${itemDesc}${itemNotes}${itemImage}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
+      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${customTag}${itemColorNote}${personalizationNote}${itemDesc}${itemNotes}${itemImage}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
     }).join("");
     const shippingButton = shippingPending
       ? `<button class="btn btn-outline btn-sm" onclick="setShippingFee('${esc(order.id)}')">Definir frete</button>` : `<span class="muted" style="font-size:12px">Frete: ${order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</span>`;

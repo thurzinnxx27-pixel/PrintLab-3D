@@ -693,10 +693,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 .pl-ai-invite-actions{display:flex;align-items:center;gap:8px}.pl-ai-invite-go{border:0;border-radius:10px;background:var(--green,#16834b);color:white;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}.pl-ai-invite-dismiss{border:0;background:transparent;color:var(--muted,#666);padding:8px;font-size:12px;cursor:pointer}
 @keyframes plInviteIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .pl-ai-panel{position:fixed;right:20px;bottom:145px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 175px));z-index:10021;background:var(--card,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 18px 55px #0003;display:none;overflow:hidden;flex-direction:column}
+.pl-ai-quick{padding:0 14px 11px;border-top:1px solid var(--border,#ddd)}.pl-ai-quick>span{display:block;font-size:11px;color:var(--muted,#777);margin:9px 0 7px}.pl-ai-quick-list{display:flex;gap:6px;flex-wrap:wrap}.pl-ai-quick-list button{border:1px solid var(--border,#ddd);background:var(--bg-soft,#f7f7f7);color:inherit;border-radius:999px;padding:7px 9px;font-size:11px;cursor:pointer}.pl-ai-quick-list button:hover{border-color:var(--green,#16834b);color:var(--green-dark,#126b3e)}
 .pl-ai-panel.open{display:flex}.pl-ai-head{padding:15px 16px;background:var(--green,#16834b);color:white;display:flex;align-items:center;justify-content:space-between;gap:10px}.pl-ai-head strong{font-size:16px}.pl-ai-head small{display:block;opacity:.9;margin-top:3px}.pl-ai-close{border:0;background:#ffffff22;color:white;border-radius:9px;padding:7px 10px;font-size:20px;cursor:pointer}
 .pl-ai-choices{padding:14px;display:grid;gap:9px;border-bottom:1px solid var(--border,#ddd)}.pl-ai-choice{border:1px solid var(--border,#ddd);background:var(--bg-soft,#f7f7f7);color:inherit;border-radius:12px;padding:11px;text-align:left;font-weight:700;cursor:pointer}.pl-ai-choice small{display:block;font-weight:400;opacity:.75;margin-top:3px}
-.pl-ai-log{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}.pl-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}.pl-ai-msg.bot{align-self:flex-start;background:var(--bg-soft,#f1f3f2);border:1px solid var(--border,#ddd)}.pl-ai-msg.user{align-self:flex-end;background:var(--green,#16834b);color:white}.pl-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border,#ddd)}.pl-ai-input{min-width:0;flex:1;border:1px solid var(--border,#ccc);border-radius:12px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit}.pl-ai-send{border:0;border-radius:12px;padding:0 15px;background:var(--green,#16834b);color:#fff;font-weight:800;cursor:pointer}.pl-ai-send:disabled{opacity:.55;cursor:wait}.pl-ai-back{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;margin:0 14px 8px;align-self:flex-start}
-@media(max-width:520px){.pl-ai-launch{right:14px;bottom:82px;padding:8px 13px 8px 9px}.pl-ai-launch-icon{width:34px;height:34px}.pl-ai-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 155px))}.pl-ai-invite{right:14px;bottom:145px;width:min(300px,calc(100vw - 28px))}}
+.pl-ai-log{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}.pl-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}.pl-ai-msg.bot{align-self:flex-start;background:var(--bg-soft,#f1f3f2);border:1px solid var(--border,#ddd)}.pl-ai-msg.user{align-self:flex-end;background:var(--green,#16834b);color:white}.pl-ai-msg-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:100%}.pl-ai-typing{display:flex;align-items:center;gap:5px;min-height:38px}.pl-ai-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted,#777);animation:plTyping .9s infinite ease-in-out}.pl-ai-typing i:nth-child(2){animation-delay:.15s}.pl-ai-typing i:nth-child(3){animation-delay:.3s}@keyframes plTyping{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}.pl-ai-feedback{display:flex;gap:6px;margin-left:4px}.pl-ai-feedback button{border:1px solid var(--border,#ddd);background:var(--card,#fff);color:var(--muted,#666);border-radius:999px;padding:4px 8px;font-size:11px;cursor:pointer}.pl-ai-feedback button.selected{border-color:var(--green,#16834b);background:var(--green-soft,#e7f5ec);color:var(--green-dark,#126b3e)}.pl-ai-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 5px;width:min(100%,330px)}.pl-ai-product{border:1px solid var(--border,#ddd);border-radius:12px;overflow:hidden;background:var(--card,#fff);color:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}.pl-ai-product img{width:100%;height:105px;object-fit:cover;display:block;background:var(--bg-soft,#f3f3f3)}.pl-ai-product-info{padding:8px}.pl-ai-product strong{font-size:11px;line-height:1.3;display:block}.pl-ai-product small{display:block;color:var(--green-dark,#126b3e);font-weight:800;margin-top:5px;font-size:12px}.pl-ai-product em{font-style:normal;font-size:10px;color:var(--muted,#777)}.pl-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border,#ddd)}.pl-ai-input{min-width:0;flex:1;border:1px solid var(--border,#ccc);border-radius:12px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit}.pl-ai-send{border:0;border-radius:12px;padding:0 15px;background:var(--green,#16834b);color:#fff;font-weight:800;cursor:pointer}.pl-ai-send:disabled{opacity:.55;cursor:wait}.pl-ai-back{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;margin:0 14px 8px;align-self:flex-start}
+@media(max-width:520px){.pl-ai-products{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-ai-product img{height:92px}.pl-ai-launch{right:14px;bottom:82px;padding:8px 13px 8px 9px}.pl-ai-launch-icon{width:34px;height:34px}.pl-ai-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 155px))}.pl-ai-invite{right:14px;bottom:145px;width:min(300px,calc(100vw - 28px))}}
 
 </style>
 </head>
@@ -1411,6 +1412,15 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   </div>
   <button class="pl-ai-back" id="pl-ai-back" type="button" hidden>← Voltar às opções</button>
   <div class="pl-ai-log" id="pl-ai-log" aria-live="polite"></div>
+  <div class="pl-ai-quick" id="pl-ai-quick" hidden>
+    <span>Como posso ajudar?</span>
+    <div class="pl-ai-quick-list">
+      <button type="button" data-ai-prompt="Quais produtos vocês têm disponíveis?">🛍️ Ver produtos</button>
+      <button type="button" data-ai-prompt="Quais são os preços dos produtos?">💰 Consultar preços</button>
+      <button type="button" data-ai-prompt="Como funciona a entrega e o frete?">🚚 Entrega e frete</button>
+      <button type="button" data-ai-prompt="Como faço para acompanhar meu pedido?">📦 Acompanhar pedido</button>
+    </div>
+  </div>
   <form class="pl-ai-form" id="pl-ai-form" hidden>
     <input class="pl-ai-input" id="pl-ai-input" maxlength="4000" autocomplete="off" placeholder="Digite sua dúvida..." aria-label="Sua mensagem">
     <button class="pl-ai-send" id="pl-ai-send" type="submit">Enviar</button>
@@ -4151,24 +4161,60 @@ let printLabAIHistory = [];
 try { printLabAIHistory = JSON.parse(localStorage.getItem(PRINTLAB_AI_HISTORY_KEY) || "[]"); } catch { printLabAIHistory = []; }
 if (!Array.isArray(printLabAIHistory)) printLabAIHistory = [];
 printLabAIHistory = printLabAIHistory.filter(item => item && ["user","model"].includes(item.role) && typeof item.text === "string").slice(-12);
-function printLabAIAddMessage(text, role) {
+function printLabAIAddMessage(text, role, options = {}) {
   const log = byId("pl-ai-log");
-  if (!log) return;
+  if (!log) return null;
   const bubble = document.createElement("div");
   bubble.className = "pl-ai-msg " + (role === "user" ? "user" : "bot");
   bubble.textContent = String(text || "");
-  log.appendChild(bubble);
+  if (role === "bot") {
+    const wrap = document.createElement("div"); wrap.className = "pl-ai-msg-wrap";
+    wrap.appendChild(bubble); log.appendChild(wrap);
+    if (options.feedback !== false && String(text || "").trim()) {
+      const feedback = document.createElement("div"); feedback.className = "pl-ai-feedback";
+      feedback.innerHTML = '<span style="font-size:10px;color:var(--muted);align-self:center">Esta resposta ajudou?</span><button type="button" data-ai-feedback="yes" aria-label="Ajudou">👍</button><button type="button" data-ai-feedback="no" aria-label="Não ajudou">👎</button>';
+      feedback.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+        feedback.querySelectorAll("button").forEach(item => { item.disabled = true; });
+        button.classList.add("selected");
+        const key = "printlab_ai_feedback_v1";
+        let items = []; try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+        items.push({ helpful: button.dataset.aiFeedback === "yes", answer: String(text).slice(0,500), at: new Date().toISOString() });
+        try { localStorage.setItem(key, JSON.stringify(items.slice(-100))); } catch (_) {}
+        const note = document.createElement("small"); note.style.color="var(--muted)"; note.style.fontSize="10px"; note.textContent="Obrigado pelo feedback! 💚"; feedback.appendChild(note);
+      }));
+      wrap.appendChild(feedback);
+    }
+  } else log.appendChild(bubble);
   log.scrollTop = log.scrollHeight;
+  return bubble;
 }
+function printLabAIRenderProductCards(reply) {
+  const log = byId("pl-ai-log"); if (!log || !Array.isArray(products)) return;
+  const normalized = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const replyText = normalized(reply);
+  const matches = products.filter(product => product && product.name && replyText.includes(normalized(product.name)) && !product.isKit).slice(0,4);
+  if (!matches.length) return;
+  const grid = document.createElement("div"); grid.className = "pl-ai-products";
+  matches.forEach(product => {
+    const card = document.createElement("button"); card.type="button"; card.className="pl-ai-product";
+    const image = (typeof productImages === "function" ? productImages(product)[0] : "") || "";
+    card.innerHTML = `${image ? `<img src="${esc(image)}" alt="${esc(product.name)}" loading="lazy">` : '<div class="pl-ai-product-placeholder">📦</div>'}<span class="pl-ai-product-info"><strong>${esc(product.name)}</strong><small>${fmt(product.price)}</small><em>Ver produto →</em></span>`;
+    card.addEventListener("click", () => { if (typeof window.openModal === "function") window.openModal(product.id); });
+    grid.appendChild(card);
+  });
+  log.appendChild(grid); log.scrollTop=log.scrollHeight;
+}
+
 function printLabAISetMode(mode) {
-  const choices = byId("pl-ai-choices"), form = byId("pl-ai-form"), back = byId("pl-ai-back"), log = byId("pl-ai-log");
+  const choices = byId("pl-ai-choices"), form = byId("pl-ai-form"), back = byId("pl-ai-back"), log = byId("pl-ai-log"), quick = byId("pl-ai-quick");
   const active = mode === "ai";
+  if (quick) quick.hidden = !active;
   if (choices) choices.hidden = active;
   if (form) form.hidden = !active;
   if (back) back.hidden = !active;
   if (log) log.hidden = !active;
   if (active && log && !log.children.length) {
-    printLabAIAddMessage("Olá! 😊 Sou a assistente virtual da PrintLab 3D. Posso procurar produtos do nosso catálogo e responder dúvidas com as informações cadastradas. O que você gostaria de saber?", "bot");
+    printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintLab 3D. Posso ajudar a encontrar produtos, consultar preços e tirar dúvidas sobre pedidos e entregas. Por onde começamos?", "bot");
   }
   if (active) byId("pl-ai-input")?.focus();
 }
@@ -4189,7 +4235,7 @@ async function printLabAISend(message) {
   printLabAIHistory = printLabAIHistory.slice(-12);
   if (send) { send.disabled = true; send.textContent = "…"; }
   const log = byId("pl-ai-log");
-  let pending = document.createElement("div"); pending.className = "pl-ai-msg bot"; pending.textContent = "Consultando o catálogo…"; log?.appendChild(pending); if (log) log.scrollTop = log.scrollHeight;
+  let pending = document.createElement("div"); pending.className = "pl-ai-msg bot pl-ai-typing"; pending.setAttribute("aria-label","PrintLab está pensando"); pending.innerHTML = '<span style="font-size:12px;margin-right:3px">PrintLab está pensando</span><i></i><i></i><i></i>'; log?.appendChild(pending); if (log) log.scrollTop = log.scrollHeight;
   try {
     // Os produtos são os mesmos já carregados pelo listener do Firestore na loja.
     const catalog = products.slice(0, 200).map(p => ({
@@ -4206,6 +4252,7 @@ async function printLabAISend(message) {
     if (!response.ok || !data.reply) throw new Error(data.error || "Não foi possível consultar a assistente.");
     pending.remove();
     printLabAIAddMessage(data.reply, "bot");
+    printLabAIRenderProductCards(data.reply);
     printLabAIHistory.push({ role: "model", text: data.reply });
     printLabAIHistory = printLabAIHistory.slice(-12);
     localStorage.setItem(PRINTLAB_AI_HISTORY_KEY, JSON.stringify(printLabAIHistory));
@@ -4260,6 +4307,7 @@ function initPrintLabAI() {
   byId("pl-ai-launch")?.addEventListener("click", printLabAIOpen);
   byId("pl-ai-close")?.addEventListener("click", printLabAIClose);
   byId("pl-ai-start")?.addEventListener("click", () => printLabAISetMode("ai"));
+  byId("pl-ai-quick")?.querySelectorAll("[data-ai-prompt]").forEach(button => button.addEventListener("click", () => printLabAISend(button.dataset.aiPrompt || "")));
   byId("pl-ai-back")?.addEventListener("click", () => printLabAISetMode("choices"));
   byId("pl-ai-human")?.addEventListener("click", () => {
     const link = waLink(CONFIG.whatsappAdmin, "Olá! Vim pelo atendimento do site PrintLab 3D e gostaria de falar com uma pessoa.");

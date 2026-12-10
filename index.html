@@ -680,6 +680,15 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 @media(max-width:760px){#tab-pos .crm-grid{grid-template-columns:1fr}#tab-pos .admin-head{display:block}}
 @media(max-width:760px){.crm-grid{grid-template-columns:1fr}.crm-item-head{flex-direction:column}}
 
+
+/* PrintLab AI — assistente virtual */
+.pl-ai-launch{position:fixed;right:20px;bottom:88px;z-index:10020;border:0;border-radius:999px;padding:13px 18px;background:var(--green,#16834b);color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer}
+.pl-ai-panel{position:fixed;right:20px;bottom:145px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 175px));z-index:10021;background:var(--card,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 18px 55px #0003;display:none;overflow:hidden;flex-direction:column}
+.pl-ai-panel.open{display:flex}.pl-ai-head{padding:15px 16px;background:var(--green,#16834b);color:white;display:flex;align-items:center;justify-content:space-between;gap:10px}.pl-ai-head strong{font-size:16px}.pl-ai-head small{display:block;opacity:.9;margin-top:3px}.pl-ai-close{border:0;background:#ffffff22;color:white;border-radius:9px;padding:7px 10px;font-size:20px;cursor:pointer}
+.pl-ai-choices{padding:14px;display:grid;gap:9px;border-bottom:1px solid var(--border,#ddd)}.pl-ai-choice{border:1px solid var(--border,#ddd);background:var(--bg-soft,#f7f7f7);color:inherit;border-radius:12px;padding:11px;text-align:left;font-weight:700;cursor:pointer}.pl-ai-choice small{display:block;font-weight:400;opacity:.75;margin-top:3px}
+.pl-ai-log{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}.pl-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}.pl-ai-msg.bot{align-self:flex-start;background:var(--bg-soft,#f1f3f2);border:1px solid var(--border,#ddd)}.pl-ai-msg.user{align-self:flex-end;background:var(--green,#16834b);color:white}.pl-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border,#ddd)}.pl-ai-input{min-width:0;flex:1;border:1px solid var(--border,#ccc);border-radius:12px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit}.pl-ai-send{border:0;border-radius:12px;padding:0 15px;background:var(--green,#16834b);color:#fff;font-weight:800;cursor:pointer}.pl-ai-send:disabled{opacity:.55;cursor:wait}.pl-ai-back{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;margin:0 14px 8px;align-self:flex-start}
+@media(max-width:520px){.pl-ai-launch{right:14px;bottom:82px}.pl-ai-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 155px))}}
+
 </style>
 </head>
 <body>
@@ -908,11 +917,6 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <span style="font-size:13px; font-weight:600; display:block; margin-bottom:8px;">Escolha o tamanho:</span>
         <div class="size-selector" id="modal-sizes"></div>
       </div>
-      <div id="modal-keychain-name-container" class="hidden" style="margin:0 0 16px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft)">
-        <label for="modal-keychain-name" style="display:block;font-size:13px;font-weight:700;margin-bottom:7px">✍️ Qual nome você deseja no chaveiro?</label>
-        <input id="modal-keychain-name" type="text" maxlength="24" autocomplete="off" placeholder="Digite o nome para personalizar" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit">
-        <small class="muted" style="display:block;margin-top:6px;font-size:11px">Confira a escrita antes de adicionar ao carrinho. Máximo de 24 caracteres.</small>
-      </div>
       <div id="modal-kit-colors-container" class="hidden" style="margin-bottom:16px">
         <span style="font-size:13px;font-weight:700;display:block;margin-bottom:9px">🎨 Escolha a cor de cada produto do kit:</span>
         <div id="modal-kit-colors" style="display:grid;gap:12px"></div>
@@ -1139,7 +1143,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <div class="card" style="margin-bottom:16px"><h3>Visão geral da PrintLab 3D</h3><p class="muted" style="font-size:13px">Indicadores atualizados com os dados do site.</p><div id="admin-overview-content"><div class="empty">Carregando indicadores…</div></div></div>
       </section>
       <section id="tab-orders" class="hidden">
-        <div class="filters"><select id="order-filter" onchange="renderAdminOrders()"><option value="all">Todos os pedidos</option><option value="novo">Novos</option><option value="producao">Em produção</option><option value="enviado">Enviados</option><option value="concluido">Concluídos</option><option value="cancelado">Cancelados</option></select></div>
+        <div class="filters"><select id="order-filter" onchange="renderAdminOrders()"><option value="all">Todos os pedidos</option><option value="novo">Novos</option><option value="producao">Em produção</option><option value="enviado">Enviados</option><option value="concluido">Concluídos</option></select></div>
         <div id="orders-list"></div>
       </section>
       <section id="tab-products" class="hidden">
@@ -1383,6 +1387,23 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   </div>
 </div>
 
+
+<!-- Assistente virtual PrintLab AI -->
+<button class="pl-ai-launch" id="pl-ai-launch" type="button" aria-controls="pl-ai-panel" aria-expanded="false">🤖 Ajuda PrintLab</button>
+<section class="pl-ai-panel" id="pl-ai-panel" aria-label="Atendimento PrintLab" aria-hidden="true">
+  <header class="pl-ai-head"><div><strong>PrintLab 3D</strong><small>Assistente virtual</small></div><button class="pl-ai-close" id="pl-ai-close" type="button" aria-label="Fechar atendimento">×</button></header>
+  <div class="pl-ai-choices" id="pl-ai-choices">
+    <button class="pl-ai-choice" id="pl-ai-start" type="button">🤖 Conversar com a assistente<small>Tire dúvidas e encontre produtos do catálogo.</small></button>
+    <button class="pl-ai-choice" id="pl-ai-human" type="button">💬 Falar com uma pessoa<small>Abra o atendimento humano pelo WhatsApp.</small></button>
+  </div>
+  <button class="pl-ai-back" id="pl-ai-back" type="button" hidden>← Voltar às opções</button>
+  <div class="pl-ai-log" id="pl-ai-log" aria-live="polite"></div>
+  <form class="pl-ai-form" id="pl-ai-form" hidden>
+    <input class="pl-ai-input" id="pl-ai-input" maxlength="4000" autocomplete="off" placeholder="Digite sua dúvida..." aria-label="Sua mensagem">
+    <button class="pl-ai-send" id="pl-ai-send" type="submit">Enviar</button>
+  </form>
+</section>
+
 <script type="module">
 // Evita que o navegador restaure uma posição de rolagem incorreta ao atualizar a página.
 const navigationEntry = performance.getEntriesByType("navigation")[0];
@@ -1504,8 +1525,7 @@ const STATUS = {
   novo: { label: "Novo / aguardando pagamento", cls: "st-novo" },
   producao: { label: "Em produção", cls: "st-producao" },
   enviado: { label: "Enviado", cls: "st-enviado" },
-  concluido: { label: "Concluído / entregue", cls: "st-concluido" },
-  cancelado: { label: "Cancelado pelo cliente", cls: "st-novo" }
+  concluido: { label: "Concluído / entregue", cls: "st-concluido" }
 };
 
 function byId(id) { return document.getElementById(id); }
@@ -2144,7 +2164,7 @@ function bindProductCards(grid) {
   grid.querySelectorAll("[data-open-product]").forEach(card => card.addEventListener("click", () => openModal(card.dataset.openProduct)));
   grid.querySelectorAll("[data-fav-id]").forEach(button => button.addEventListener("click", event => toggleFav(button.dataset.favId, event)));
   grid.querySelectorAll("[data-choose-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); openModal(button.dataset.chooseId); }));
-  grid.querySelectorAll("[data-add-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); const product = products.find(item => item.id === button.dataset.addId); if (requiresKeychainName(product)) window.openModal(button.dataset.addId); else addToCart(button.dataset.addId, null, null, null, button); }));
+  grid.querySelectorAll("[data-add-id]").forEach(button => button.addEventListener("click", event => { event.stopPropagation(); addToCart(button.dataset.addId, null, null, null, button); }));
 }
 function renderProducts() {
   const grid = byId("product-grid");
@@ -2256,12 +2276,6 @@ window.openModal = function (id) {
   byId("modal-cat").textContent = product.category || "Geral";
   byId("modal-title").textContent = product.name;
   byId("modal-desc").textContent = product.description || "Sem descrição.";
-  const keychainNameBox = byId("modal-keychain-name-container");
-  const keychainNameInput = byId("modal-keychain-name");
-  const needsKeychainName = requiresKeychainName(product);
-  keychainNameBox.classList.toggle("hidden", !needsKeychainName);
-  keychainNameInput.value = "";
-  keychainNameInput.required = needsKeychainName;
   if (product.isKit && Array.isArray(product.kitItems) && product.kitItems.length) {
     byId("modal-desc").textContent += "\n\nEste combo inclui: " + product.kitItems.map(item => `${item.qty}× ${item.name}`).join(", ");
   }
@@ -2327,13 +2341,7 @@ window.addToCartFromModal = function () {
   if (!activeModalProductId) return;
   const product = products.find(item => item.id === activeModalProductId);
   if (!product || productStockState(product).soldOut) return;
-  const personalizationName = requiresKeychainName(product) ? byId("modal-keychain-name").value.trim() : "";
-  if (requiresKeychainName(product) && !personalizationName) {
-    byId("modal-keychain-name").focus();
-    showToast("Digite o nome que será colocado no chaveiro.");
-    return;
-  }
-  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"), product.isKit ? { ...activeKitColors } : null, personalizationName);
+  addToCart(activeModalProductId, activeModalColor, activeModalSize, activeModalPrice, byId("modal-main-img"), product.isKit ? { ...activeKitColors } : null);
   byId("product-modal").classList.remove("open");
 };
 
@@ -2414,13 +2422,9 @@ window.submitProductReview=async function(){
 };
 
 // Cart
-function getCartItemKey(id, color, size, kitColors = null, personalizationName = "") {
+function getCartItemKey(id, color, size, kitColors = null) {
   const normalizedKitColors = kitColors && typeof kitColors === "object" ? Object.keys(kitColors).sort().map(key => [key, kitColors[key]]) : [];
-  return `${id}_${color || "padrao"}_${size || "padrao"}_${JSON.stringify(normalizedKitColors)}_${String(personalizationName || "").trim().toLocaleLowerCase("pt-BR")}`;
-}
-function requiresKeychainName(product) {
-  const label = `${product?.name || ""} ${product?.description || ""}`;
-  return /chaveiro/i.test(label) && /(personaliz|nome)/i.test(label);
+  return `${id}_${color || "padrao"}_${size || "padrao"}_${JSON.stringify(normalizedKitColors)}`;
 }
 
 const FIXED_QUANTITY_DISCOUNTS = [
@@ -2465,21 +2469,19 @@ function animateProductToCart(sourceElement) {
   ], { duration:620, easing:"cubic-bezier(.22,.75,.25,1)" });
   animation.onfinish = () => flyer.remove();
 }
-window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null, kitColors = null, personalizationName = "") {
+window.addToCart = function (id, color = null, size = null, price = null, sourceElement = null, kitColors = null) {
   const product = products.find(item => item.id === id);
   if (!product || productStockState(product).soldOut) return;
-  if (requiresKeychainName(product) && !String(personalizationName || "").trim()) { showToast("Informe o nome para personalizar o chaveiro."); return; }
   const chosenPrice = price === null || price === undefined ? Number(product.price) : Number(price);
-  const cleanPersonalizationName = String(personalizationName || "").trim().slice(0,24);
-  const key = getCartItemKey(id, color, size, kitColors, cleanPersonalizationName);
-  const existing = cart.find(item => getCartItemKey(item.id, item.color, item.size, item.kitColors, item.personalizationName) === key);
+  const key = getCartItemKey(id, color, size, kitColors);
+  const existing = cart.find(item => getCartItemKey(item.id, item.color, item.size, item.kitColors) === key);
   const stockLimit = product.stockQuantity !== null && product.stockQuantity !== undefined && product.stockQuantity !== "" ? Number(product.stockQuantity) : 50;
   if (existing) {
     if (existing.qty >= stockLimit) { showToast("Você já adicionou todas as unidades disponíveis."); return; }
     existing.qty = Math.min(50, existing.qty + 1);
   } else {
     if (stockLimit < 1) { showToast("Este produto está esgotado."); return; }
-    cart.push({ id, color, size, kitColors: kitColors && Object.keys(kitColors).length ? { ...kitColors } : null, personalizationName: cleanPersonalizationName || null, price: chosenPrice, qty: 1 });
+    cart.push({ id, color, size, kitColors: kitColors && Object.keys(kitColors).length ? { ...kitColors } : null, price: chosenPrice, qty: 1 });
   }
   saveCart(); renderCart();
   animateProductToCart(sourceElement || byId("modal-main-img"));
@@ -2551,7 +2553,6 @@ function renderCart() {
       const image = productImages(product)[0];
       const color = item.color ? `<span style="color:var(--muted);font-size:11px;display:block">Cor: ${esc(item.color)}</span>` : "";
       const size = item.size ? `<span style="color:var(--muted);font-size:11px;display:block">Tam: ${esc(item.size)}</span>` : "";
-      const personalizationLine = item.personalizationName ? `<span style="color:var(--green-dark);font-size:12px;font-weight:700;display:block">Nome para o chaveiro: ${esc(item.personalizationName)}</span>` : "";
       const kitColorLines = item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId, selectedColor]) => {
         const component = products.find(entry => entry.id === productId);
         return `<span style="color:var(--muted);font-size:11px;display:block">${esc(component?.name || "Item do kit")}: ${esc(selectedColor)}</span>`;
@@ -2559,7 +2560,7 @@ function renderCart() {
       const line = cartLineTotals(item);
       const discountHint = line.percent > 0 ? `<span style="display:block;color:var(--green-dark);font-size:11px">${line.percent}% de desconto por quantidade · economize ${fmt(line.discount)}</span>` : product.isKit ? '<span style="display:block;color:var(--muted);font-size:11px">Preço especial do combo</span>' : "";
       return `<div class="cart-item"><div class="cart-item-img">${image ? `<img src="${esc(image)}" alt="">` : placeholderHTML()}</div>
-        <div class="cart-item-info"><strong>${esc(product.name)}</strong>${color}${size}${personalizationLine}${kitColorLines}<span>${fmt(item.price)} cada</span>${discountHint}<strong style="font-size:12px">${fmt(line.total)}</strong></div>
+        <div class="cart-item-info"><strong>${esc(product.name)}</strong>${color}${size}${kitColorLines}<span>${fmt(item.price)} cada</span>${discountHint}<strong style="font-size:12px">${fmt(line.total)}</strong></div>
         <div class="qty"><button type="button" onclick="decQty(${index})" aria-label="Diminuir">−</button><span>${Number(item.qty)}</span><button type="button" onclick="incQty(${index})" aria-label="Aumentar">+</button></div>
         <button type="button" class="remove-btn" onclick="removeItem(${index})" aria-label="Remover">✕</button></div>`;
     }).join("");
@@ -2658,8 +2659,7 @@ async function submitOrder() {
         kitColorDetails: item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => ({ productId, productName: products.find(p=>p.id===productId)?.name || "Item do kit", color })) : [],
         unitCost: product && Number.isFinite(Number(product.unitCost)) ? Number(product.unitCost) : null,
         color: item.color || null,
-        size: item.size || null,
-        personalizationName: item.personalizationName || null
+        size: item.size || null
       };
     });
     const orderData = {
@@ -2723,7 +2723,7 @@ function renderReceipt(order, customer) {
   const whatsapp = waLink(CONFIG.whatsappAdmin, message);
   const receiptItems = (order.items || []).map(item => {
     const kitColors = Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? item.kitColorDetails.map(entry => `${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ") : item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => `${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ") : "";
-    return `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><strong>${Number(item.qty)||1}× ${esc(item.name)}</strong>${item.personalizationName ? `<small style="display:block;color:var(--green-dark);font-weight:700">Nome para personalização: ${esc(item.personalizationName)}</small>` : ""}${kitColors ? `<small style="display:block;color:var(--muted)">${kitColors}</small>` : item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : ""}</div>`;
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><strong>${Number(item.qty)||1}× ${esc(item.name)}</strong>${kitColors ? `<small style="display:block;color:var(--muted)">${kitColors}</small>` : item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : ""}</div>`;
   }).join("");
   byId("cart-step-3").innerHTML = `<div class="order-success-screen" style="text-align:center;padding:24px 0"><div class="order-success-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><h3 style="font-size:21px;margin-bottom:8px">Pedido recebido com sucesso!</h3><p class="muted" style="font-size:14px;margin-bottom:5px">Obrigado, ${esc((customer.name || "Cliente").split(" ")[0])}.</p><div style="font-size:12px;color:var(--muted);margin-bottom:18px">Número do pedido</div><div style="display:inline-flex;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);font-weight:800;letter-spacing:.04em;margin-bottom:18px">${esc(order.orderId)}</div><div style="background:var(--bg-soft);border-radius:12px;padding:14px;text-align:left;font-size:14px"><strong style="display:block;margin-bottom:4px">Resumo do pedido</strong>${receiptItems}<div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Produtos, desconto e produção</span><strong>${fmt(order.amountBeforeShipping)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">Frete</span><strong>${shippingPending ? "A confirmar" : order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</strong></div>${selectedServiceText}${deliveryText}${!shippingPending ? `<div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);font-weight:800"><span>Total</span><span>${fmt(total)}</span></div>` : ""}</div><div class="order-next-steps"><div class="order-next-step"><span class="step-icon">📨</span><span><strong>1. Pedido recebido</strong><br><span class="muted">Seu pedido já chegou para a PrintLab 3D.</span></span></div><div class="order-next-step"><span class="step-icon">🚚</span><span><strong>2. Frete a combinar</strong><br><span class="muted">Vamos calcular o frete e informar o valor pelo WhatsApp.</span></span></div><div class="order-next-step"><span class="step-icon">💚</span><span><strong>3. Pagamento e produção</strong><br><span class="muted">Depois da confirmação do Pix, seu pedido segue para produção.</span></span></div></div>${paymentBlock}${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full" style="margin-top:16px;background:#25D366">Falar pelo WhatsApp</a>` : ""}<button type="button" class="btn btn-ghost w-full" style="margin-top:8px" onclick="closeCart();setCartStep(1)">Continuar comprando</button></div>`;
   if (!shippingPending) {
@@ -3245,54 +3245,25 @@ function renderClientOrders() {
     const reviewButton = order.status === "concluido"
       ? `<button class="btn btn-outline btn-sm" style="margin-top:12px;border-color:#F59E0B;color:#B45309" data-review-id="${esc(order.id)}" data-review-number="${esc(order.orderId || order.id)}">${order.reviewed ? "✏️ Editar avaliação" : "⭐ Avaliar pedido"}</button>`
       : "";
-    const canCustomerCancel = order.status === "novo" && order.paymentStatus !== "paid" && !order.cancelledAt;
-    const cancelButton = canCustomerCancel
-      ? `<button class="btn btn-outline btn-sm" style="margin-top:10px;border-color:#DC2626;color:#DC2626" data-cancel-order="${esc(order.id)}">Cancelar pedido</button>`
-      : order.status === "cancelado" ? '<div style="margin-top:10px;color:#B91C1C;font-size:12px;font-weight:700">✕ Pedido cancelado</div>' : "";
     const express = order.isExpress ? '<span class="badge badge-express" style="margin-left:8px">⚡ EXPRESSO</span>' : "";
     const pixPanel = !shippingPending && order.paymentStatus !== "paid"
       ? `<div style="margin-top:14px;padding:14px;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;text-align:left;max-width:320px"><strong style="display:block;color:var(--green-dark);margin-bottom:6px">💚 Pronto para pagar via Pix</strong><div style="font-size:12px;margin-bottom:8px">Chave Pix: <strong>${esc(CONFIG.pixKey)}</strong></div><div style="font-size:13px;margin-bottom:10px">Valor: <strong>${fmt(order.total)}</strong></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" data-copy-order-pix-key>Copiar chave Pix</button><button class="btn btn-outline btn-sm" data-copy-order-pix-total="${Number(order.total).toFixed(2)}">Copiar valor</button></div><p style="font-size:11px;margin:9px 0 0;color:var(--text-muted)">Depois do pagamento, envie o comprovante pelo WhatsApp para a loja.</p></div>`
       : order.paymentStatus === "paid" ? '<div style="margin-top:12px;color:var(--green-dark);font-size:12px;font-weight:700">✓ Pagamento confirmado</div>' : "";
-    const displayedStatus = order.status === "cancelado" ? { label: "Cancelado", color: "#FEE2E2", text: "#B91C1C" } : status;
-    return `<div class="client-order"><div class="client-order-info"><h4>Pedido ${esc(order.orderId || order.id)} ${express}</h4><p>Realizado em ${date}</p><div class="status-line"><span class="status-dot" style="background:${displayedStatus.text}"></span><span class="badge" style="background:${displayedStatus.color};color:${displayedStatus.text}">${displayedStatus.label}</span></div>${order.status === "cancelado" ? '<p style="margin-top:10px;color:#B91C1C;font-size:12px">Este pedido foi cancelado.</p>' : `<div class="pl-order-heading">Acompanhamento do pedido</div>${orderTimelineHTML(order)}`}${reviewButton}${cancelButton}</div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end"><strong style="display:block;font-size:16px;margin-bottom:8px">${total}</strong>${order.status !== "cancelado" ? `<button class="btn-buy-again" data-buy-again-id="${esc(order.id)}">Comprar novamente</button>${pixPanel}` : ""}</div></div>`;
+    return `<div class="client-order"><div class="client-order-info"><h4>Pedido ${esc(order.orderId || order.id)} ${express}</h4><p>Realizado em ${date}</p><div class="status-line"><span class="status-dot" style="background:${status.text}"></span><span class="badge" style="background:${status.color};color:${status.text}">${status.label}</span></div><div class="pl-order-heading">Acompanhamento do pedido</div>${orderTimelineHTML(order)}${reviewButton}</div><div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end"><strong style="display:block;font-size:16px;margin-bottom:8px">${total}</strong><button class="btn-buy-again" data-buy-again-id="${esc(order.id)}">Comprar novamente</button>${pixPanel}</div></div>`;
   }).join("");
   list.querySelectorAll("[data-review-id]").forEach(button => button.addEventListener("click", () => openReviewModal(button.dataset.reviewId, button.dataset.reviewNumber)));
   list.querySelectorAll("[data-buy-again-id]").forEach(button => button.addEventListener("click", () => window.buyAgain(button.dataset.buyAgainId)));
-  list.querySelectorAll("[data-cancel-order]").forEach(button => button.addEventListener("click", () => window.cancelMyOrder(button.dataset.cancelOrder)));
   list.querySelectorAll("[data-copy-order-pix-key]").forEach(button => button.addEventListener("click", () => copyText(CONFIG.pixKey, "Chave Pix copiada.")));
   list.querySelectorAll("[data-copy-order-pix-total]").forEach(button => button.addEventListener("click", () => copyText(button.dataset.copyOrderPixTotal, "Valor copiado.")));
 }
-window.cancelMyOrder = async function (id) {
-  if (!currentUser) { showToast("Entre na sua conta para cancelar um pedido."); return; }
-  const order = myOrders.find(item => item.id === id);
-  if (!order || order.userId !== currentUser.uid) { showToast("Não foi possível localizar este pedido."); return; }
-  if (order.status !== "novo" || order.paymentStatus === "paid") {
-    showToast("Este pedido não pode mais ser cancelado diretamente pelo site. Fale com a loja.");
-    return;
-  }
-  if (!confirm(`Tem certeza de que deseja cancelar o pedido ${order.orderId || order.id}? Essa ação não poderá ser desfeita.`)) return;
-  try {
-    await updateDoc(doc(db, "orders", id), {
-      status: "cancelado",
-      cancelledAt: serverTimestamp(),
-      cancelledBy: currentUser.uid,
-      updatedAt: serverTimestamp()
-    });
-    showToast("Pedido cancelado com sucesso.");
-  } catch (error) {
-    console.error("Erro ao cancelar pedido:", error);
-    alert("Não foi possível cancelar o pedido. Atualize as regras do Firestore com o arquivo de regras atualizado e tente novamente.");
-  }
-};
-
 window.buyAgain = function (id) {
   const order = myOrders.find(item => item.id === id);
   if (!order) return;
   order.items.forEach(item => {
-    const key = getCartItemKey(item.id, item.color, item.size, item.kitColors, item.personalizationName);
-    const existing = cart.find(entry => getCartItemKey(entry.id, entry.color, entry.size, entry.kitColors, entry.personalizationName) === key);
+    const key = getCartItemKey(item.id, item.color, item.size, item.kitColors);
+    const existing = cart.find(entry => getCartItemKey(entry.id, entry.color, entry.size, entry.kitColors) === key);
     if (existing) existing.qty = Math.min(50, existing.qty + Number(item.qty));
-    else cart.push({ id: item.id, color: item.color || null, size: item.size || null, kitColors: item.kitColors || null, personalizationName: item.personalizationName || null, price: item.price, qty: Number(item.qty) });
+    else cart.push({ id: item.id, color: item.color || null, size: item.size || null, kitColors: item.kitColors || null, price: item.price, qty: Number(item.qty) });
   });
   saveCart(); renderCart(); openCart(); showToast("Itens adicionados ao carrinho!");
 };
@@ -3302,7 +3273,7 @@ function subscribeProducts() {
   if (unsubProducts) unsubProducts();
   unsubProducts = onSnapshot(collection(db, "products"), snapshot => {
     products = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    renderCategories(); renderProducts(); renderProductSearchSuggestions(productSearchTerm); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderRecentlyViewed(true); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
+    renderCategories(); renderProducts(); renderProductSearchSuggestions(productSearchTerm); renderDiscoverySections(); checkPromotionAlerts(); openProductFromSharedLink(); renderFavorites(); renderAdminProducts(); renderKitProductPicker(); renderCart(); renderStats(); renderSalesReport(); renderAdminOverview();
   }, error => {
     console.error("Erro ao carregar produtos:", error);
     showToast("Não foi possível carregar os produtos.");
@@ -3499,12 +3470,11 @@ function renderAdminOrders() {
       const kitNote = item.isKit && Array.isArray(item.kitItems) ? `<small style="display:block;color:var(--muted)">Combo: ${item.kitItems.map(part=>`${part.qty}× ${esc(part.name)}`).join(", ")}</small>` : "";
       const kitColorsNote = item.isKit && Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${item.kitColorDetails.map(entry=>`${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ")}</small>` : item.isKit && item.kitColors && typeof item.kitColors === "object" ? `<small style="display:block;color:var(--green-dark)">Cores escolhidas: ${Object.entries(item.kitColors).map(([productId,color])=>`${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ")}</small>` : "";
       const itemColorNote = item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : "";
-      const personalizationNote = item.personalizationName ? `<small style="display:block;color:var(--green-dark);font-weight:700">Nome para personalização: ${esc(item.personalizationName)}</small>` : "";
       const itemNotes = item.notes ? `<small style="display:block;color:var(--muted)">Observações: ${esc(item.notes)}</small>` : "";
       const itemDesc = item.description ? `<small style="display:block;color:var(--muted)">${esc(item.description)}</small>` : "";
       const customTag = item.isCustom ? `<small style="display:block;color:var(--green-dark)">Produto avulso · não publicado na loja</small>` : "";
       const itemImage = item.imageUrl && safeImageURL(item.imageUrl) ? `<small style="display:block"><a href="${esc(item.imageUrl)}" target="_blank" rel="noopener">Ver imagem do item</a></small>` : "";
-      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${customTag}${itemColorNote}${personalizationNote}${itemDesc}${itemNotes}${itemImage}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
+      return `<li><span>${Number(item.qty || item.quantity || 0)}× ${esc(item.name)}${customTag}${itemColorNote}${itemDesc}${itemNotes}${itemImage}${discountNote}${kitNote}${kitColorsNote}</span><span>${fmt(lineTotal)}</span></li>`;
     }).join("");
     const shippingButton = shippingPending
       ? `<button class="btn btn-outline btn-sm" onclick="setShippingFee('${esc(order.id)}')">Definir frete</button>` : `<span class="muted" style="font-size:12px">Frete: ${order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</span>`;
@@ -4155,6 +4125,98 @@ function initEnhancedFooter() {
   if (button) { button.textContent = enabled ? "Avisos ativados ✓" : "Ativar avisos"; button.classList.toggle("active", enabled); }
 }
 
+
+// Integração do chat PrintLab AI com o Cloudflare Worker.
+const PRINTLAB_AI_ENDPOINT = "https://printlab-ai.thurzinnxx27.workers.dev/chat";
+const PRINTLAB_AI_HISTORY_KEY = "printlab_ai_history_v1";
+let printLabAIHistory = [];
+try { printLabAIHistory = JSON.parse(localStorage.getItem(PRINTLAB_AI_HISTORY_KEY) || "[]"); } catch { printLabAIHistory = []; }
+if (!Array.isArray(printLabAIHistory)) printLabAIHistory = [];
+printLabAIHistory = printLabAIHistory.filter(item => item && ["user","model"].includes(item.role) && typeof item.text === "string").slice(-12);
+function printLabAIAddMessage(text, role) {
+  const log = byId("pl-ai-log");
+  if (!log) return;
+  const bubble = document.createElement("div");
+  bubble.className = "pl-ai-msg " + (role === "user" ? "user" : "bot");
+  bubble.textContent = String(text || "");
+  log.appendChild(bubble);
+  log.scrollTop = log.scrollHeight;
+}
+function printLabAISetMode(mode) {
+  const choices = byId("pl-ai-choices"), form = byId("pl-ai-form"), back = byId("pl-ai-back"), log = byId("pl-ai-log");
+  const active = mode === "ai";
+  if (choices) choices.hidden = active;
+  if (form) form.hidden = !active;
+  if (back) back.hidden = !active;
+  if (log) log.hidden = !active;
+  if (active && log && !log.children.length) {
+    printLabAIAddMessage("Olá! 😊 Sou a assistente virtual da PrintLab 3D. Posso procurar produtos do nosso catálogo e responder dúvidas com as informações cadastradas. O que você gostaria de saber?", "bot");
+  }
+  if (active) byId("pl-ai-input")?.focus();
+}
+function printLabAIOpen() {
+  const panel = byId("pl-ai-panel"), launch = byId("pl-ai-launch");
+  panel?.classList.add("open"); panel?.setAttribute("aria-hidden", "false");
+  launch?.setAttribute("aria-expanded", "true");
+}
+function printLabAIClose() {
+  const panel = byId("pl-ai-panel"), launch = byId("pl-ai-launch");
+  panel?.classList.remove("open"); panel?.setAttribute("aria-hidden", "true");
+  launch?.setAttribute("aria-expanded", "false");
+}
+async function printLabAISend(message) {
+  const send = byId("pl-ai-send");
+  printLabAIAddMessage(message, "user");
+  printLabAIHistory.push({ role: "user", text: message });
+  printLabAIHistory = printLabAIHistory.slice(-12);
+  if (send) { send.disabled = true; send.textContent = "…"; }
+  const log = byId("pl-ai-log");
+  let pending = document.createElement("div"); pending.className = "pl-ai-msg bot"; pending.textContent = "Consultando o catálogo…"; log?.appendChild(pending); if (log) log.scrollTop = log.scrollHeight;
+  try {
+    // Os produtos são os mesmos já carregados pelo listener do Firestore na loja.
+    const catalog = products.slice(0, 200).map(p => ({
+      id: p.id, name: p.name || "", description: p.description || "",
+      price: p.price ?? null, category: p.category || "", colors: p.colors || ""
+    }));
+    const response = await fetch(PRINTLAB_AI_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, products: catalog, history: printLabAIHistory.slice(0, -1) })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.reply) throw new Error(data.error || "Não foi possível consultar a assistente.");
+    pending.remove();
+    printLabAIAddMessage(data.reply, "bot");
+    printLabAIHistory.push({ role: "model", text: data.reply });
+    printLabAIHistory = printLabAIHistory.slice(-12);
+    localStorage.setItem(PRINTLAB_AI_HISTORY_KEY, JSON.stringify(printLabAIHistory));
+  } catch (error) {
+    pending.remove();
+    printLabAIAddMessage("Não consegui acessar a assistente agora. Você pode tentar novamente ou falar com uma pessoa pelo WhatsApp. 💚", "bot");
+    console.error("PrintLab AI:", error);
+  } finally {
+    if (send) { send.disabled = false; send.textContent = "Enviar"; }
+    byId("pl-ai-input")?.focus();
+  }
+}
+function initPrintLabAI() {
+  byId("pl-ai-launch")?.addEventListener("click", printLabAIOpen);
+  byId("pl-ai-close")?.addEventListener("click", printLabAIClose);
+  byId("pl-ai-start")?.addEventListener("click", () => printLabAISetMode("ai"));
+  byId("pl-ai-back")?.addEventListener("click", () => printLabAISetMode("choices"));
+  byId("pl-ai-human")?.addEventListener("click", () => {
+    const link = waLink(CONFIG.whatsappAdmin, "Olá! Vim pelo atendimento do site PrintLab 3D e gostaria de falar com uma pessoa.");
+    if (link) window.open(link, "_blank", "noopener,noreferrer");
+  });
+  byId("pl-ai-form")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = byId("pl-ai-input"), message = String(input?.value || "").trim();
+    if (!message) return;
+    input.value = "";
+    printLabAISend(message);
+  });
+}
+
 function init() {
   loadTheme();
   applyLayoutMode();
@@ -4166,6 +4228,7 @@ function init() {
   setCartStep(1);
   renderCart();
   initEnhancedFooter();
+  initPrintLabAI();
   const searchInput = byId("product-search");
   if (searchInput) {
     document.addEventListener("click", event => {

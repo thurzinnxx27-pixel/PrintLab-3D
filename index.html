@@ -681,13 +681,22 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 @media(max-width:760px){.crm-grid{grid-template-columns:1fr}.crm-item-head{flex-direction:column}}
 
 
-/* PrintLab AI — assistente virtual */
-.pl-ai-launch{position:fixed;right:20px;bottom:88px;z-index:10020;border:0;border-radius:999px;padding:13px 18px;background:var(--green,#16834b);color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer}
+/* PrintLab AI — botão e convite contextual */
+.pl-ai-launch{position:fixed;right:20px;bottom:88px;z-index:10020;display:flex;align-items:center;gap:10px;border:1px solid #ffffff35;border-radius:999px;padding:10px 17px 10px 11px;background:linear-gradient(135deg,#16834b,#0e693b);color:#fff;font-weight:800;box-shadow:0 9px 30px #0003,0 0 0 4px #16834b18;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.pl-ai-launch:hover{transform:translateY(-3px);box-shadow:0 13px 34px #0004,0 0 0 5px #16834b22}
+.pl-ai-launch-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#ffffff20;font-size:19px}
+.pl-ai-launch-copy{display:grid;gap:2px;text-align:left;line-height:1.1}.pl-ai-launch-copy strong{font-size:13px}.pl-ai-launch-copy small{font-size:10px;font-weight:500;opacity:.88}
+.pl-ai-online{width:8px;height:8px;border-radius:50%;background:#9cf0b7;box-shadow:0 0 0 3px #ffffff20;margin-left:1px}
+.pl-ai-invite{position:fixed;right:20px;bottom:151px;z-index:10019;width:min(310px,calc(100vw - 34px));padding:15px 16px 14px;background:var(--card,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:17px;box-shadow:0 12px 38px #0003;display:none;animation:plInviteIn .35s ease-out}
+.pl-ai-invite.show{display:block}.pl-ai-invite:after{content:"";position:absolute;right:35px;bottom:-7px;width:13px;height:13px;background:var(--card,#fff);border-right:1px solid var(--border,#ddd);border-bottom:1px solid var(--border,#ddd);transform:rotate(45deg)}
+.pl-ai-invite-top{display:flex;align-items:center;gap:9px;margin-bottom:7px}.pl-ai-invite-avatar{width:34px;height:34px;border-radius:11px;background:#16834b18;display:grid;place-items:center;font-size:18px}.pl-ai-invite-top strong{font-size:13px}.pl-ai-invite p{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--muted,#666)}
+.pl-ai-invite-actions{display:flex;align-items:center;gap:8px}.pl-ai-invite-go{border:0;border-radius:10px;background:var(--green,#16834b);color:white;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}.pl-ai-invite-dismiss{border:0;background:transparent;color:var(--muted,#666);padding:8px;font-size:12px;cursor:pointer}
+@keyframes plInviteIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .pl-ai-panel{position:fixed;right:20px;bottom:145px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 175px));z-index:10021;background:var(--card,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 18px 55px #0003;display:none;overflow:hidden;flex-direction:column}
 .pl-ai-panel.open{display:flex}.pl-ai-head{padding:15px 16px;background:var(--green,#16834b);color:white;display:flex;align-items:center;justify-content:space-between;gap:10px}.pl-ai-head strong{font-size:16px}.pl-ai-head small{display:block;opacity:.9;margin-top:3px}.pl-ai-close{border:0;background:#ffffff22;color:white;border-radius:9px;padding:7px 10px;font-size:20px;cursor:pointer}
 .pl-ai-choices{padding:14px;display:grid;gap:9px;border-bottom:1px solid var(--border,#ddd)}.pl-ai-choice{border:1px solid var(--border,#ddd);background:var(--bg-soft,#f7f7f7);color:inherit;border-radius:12px;padding:11px;text-align:left;font-weight:700;cursor:pointer}.pl-ai-choice small{display:block;font-weight:400;opacity:.75;margin-top:3px}
 .pl-ai-log{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}.pl-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}.pl-ai-msg.bot{align-self:flex-start;background:var(--bg-soft,#f1f3f2);border:1px solid var(--border,#ddd)}.pl-ai-msg.user{align-self:flex-end;background:var(--green,#16834b);color:white}.pl-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border,#ddd)}.pl-ai-input{min-width:0;flex:1;border:1px solid var(--border,#ccc);border-radius:12px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit}.pl-ai-send{border:0;border-radius:12px;padding:0 15px;background:var(--green,#16834b);color:#fff;font-weight:800;cursor:pointer}.pl-ai-send:disabled{opacity:.55;cursor:wait}.pl-ai-back{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;margin:0 14px 8px;align-self:flex-start}
-@media(max-width:520px){.pl-ai-launch{right:14px;bottom:82px}.pl-ai-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 155px))}}
+@media(max-width:520px){.pl-ai-launch{right:14px;bottom:82px;padding:8px 13px 8px 9px}.pl-ai-launch-icon{width:34px;height:34px}.pl-ai-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 155px))}.pl-ai-invite{right:14px;bottom:145px;width:min(300px,calc(100vw - 28px))}}
 
 </style>
 </head>
@@ -1389,7 +1398,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 
 
 <!-- Assistente virtual PrintLab AI -->
-<button class="pl-ai-launch" id="pl-ai-launch" type="button" aria-controls="pl-ai-panel" aria-expanded="false">🤖 Ajuda PrintLab</button>
+<button class="pl-ai-launch" id="pl-ai-launch" type="button" aria-controls="pl-ai-panel" aria-expanded="false">
+  <span class="pl-ai-launch-icon" aria-hidden="true">🤖</span>
+  <span class="pl-ai-launch-copy"><strong>Ajuda PrintLab</strong><small>Estamos aqui para ajudar</small></span>
+  <span class="pl-ai-online" aria-hidden="true"></span>
+</button>
 <section class="pl-ai-panel" id="pl-ai-panel" aria-label="Atendimento PrintLab" aria-hidden="true">
   <header class="pl-ai-head"><div><strong>PrintLab 3D</strong><small>Assistente virtual</small></div><button class="pl-ai-close" id="pl-ai-close" type="button" aria-label="Fechar atendimento">×</button></header>
   <div class="pl-ai-choices" id="pl-ai-choices">
@@ -1403,6 +1416,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
     <button class="pl-ai-send" id="pl-ai-send" type="submit">Enviar</button>
   </form>
 </section>
+<div class="pl-ai-invite" id="pl-ai-invite" role="dialog" aria-label="Convite para receber ajuda">
+  <div class="pl-ai-invite-top"><span class="pl-ai-invite-avatar" aria-hidden="true">🤖</span><strong>Posso ajudar você?</strong></div>
+  <p>Está procurando alguma coisa ou ficou com alguma dúvida? Nossa assistente pode ajudar! 😊</p>
+  <div class="pl-ai-invite-actions"><button class="pl-ai-invite-go" id="pl-ai-invite-go" type="button">Conversar com a IA</button><button class="pl-ai-invite-dismiss" id="pl-ai-invite-dismiss" type="button">Agora não</button></div>
+</div>
 
 <script type="module">
 // Evita que o navegador restaure uma posição de rolagem incorreta ao atualizar a página.
@@ -4200,6 +4218,44 @@ async function printLabAISend(message) {
     byId("pl-ai-input")?.focus();
   }
 }
+function printLabAIStartDirect() {
+  byId("pl-ai-invite")?.classList.remove("show");
+  printLabAIOpen();
+  printLabAISetMode("ai");
+}
+function initPrintLabAIInvite() {
+  const invite = byId("pl-ai-invite");
+  if (!invite) return;
+  const shownKey = "pl_ai_invite_shown_session_v1";
+  let alreadyShown = false;
+  try { alreadyShown = sessionStorage.getItem(shownKey) === "1"; } catch (_) {}
+  if (alreadyShown) return;
+  let elapsed = false, scrolled = false, shown = false;
+  const isStoreVisible = () => {
+    const store = byId("view-store");
+    return store && !store.classList.contains("hidden") && !document.hidden;
+  };
+  const maybeShow = () => {
+    if (shown || !(elapsed || scrolled) || !isStoreVisible()) return;
+    if (byId("pl-ai-panel")?.classList.contains("open")) return;
+    shown = true;
+    try { sessionStorage.setItem(shownKey, "1"); } catch (_) {}
+    invite.classList.add("show");
+    window.removeEventListener("scroll", onScroll);
+  };
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    if (window.scrollY / max >= 0.32) { scrolled = true; maybeShow(); }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.setTimeout(() => { elapsed = true; maybeShow(); }, 28000);
+  byId("pl-ai-invite-go")?.addEventListener("click", printLabAIStartDirect);
+  byId("pl-ai-invite-dismiss")?.addEventListener("click", () => invite.classList.remove("show"));
+  byId("pl-ai-launch")?.addEventListener("click", () => invite.classList.remove("show"));
+  byId("pl-ai-close")?.addEventListener("click", () => invite.classList.remove("show"));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) maybeShow(); });
+}
 function initPrintLabAI() {
   byId("pl-ai-launch")?.addEventListener("click", printLabAIOpen);
   byId("pl-ai-close")?.addEventListener("click", printLabAIClose);
@@ -4230,6 +4286,7 @@ function init() {
   renderCart();
   initEnhancedFooter();
   initPrintLabAI();
+  initPrintLabAIInvite();
   const searchInput = byId("product-search");
   if (searchInput) {
     document.addEventListener("click", event => {

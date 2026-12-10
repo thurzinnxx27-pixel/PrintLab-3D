@@ -4210,11 +4210,17 @@ function initEnhancedFooter() {
 
 // Integração do chat PrintLab AI com o Cloudflare Worker.
 const PRINTLAB_AI_ENDPOINT = "https://printlab-ai.thurzinnxx27.workers.dev/chat";
-const PRINTLAB_AI_HISTORY_KEY = "printlab_ai_history_v1";
+// O histórico existe somente enquanto esta página estiver aberta. Ao atualizar o site,
+// a variável volta vazia e uma nova conversa começa automaticamente.
 let printLabAIHistory = [];
-try { printLabAIHistory = JSON.parse(localStorage.getItem(PRINTLAB_AI_HISTORY_KEY) || "[]"); } catch { printLabAIHistory = []; }
-if (!Array.isArray(printLabAIHistory)) printLabAIHistory = [];
-printLabAIHistory = printLabAIHistory.filter(item => item && ["user","model"].includes(item.role) && typeof item.text === "string").slice(-12);
+function printLabAIScrollToMessage(element) {
+  const log = byId("pl-ai-log");
+  if (!log || !element) return;
+  requestAnimationFrame(() => {
+    const top = element.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop;
+    log.scrollTo({ top: Math.max(0, top - 10), behavior: "smooth" });
+  });
+}
 function printLabAIAddMessage(text, role, options = {}) {
   const log = byId("pl-ai-log");
   if (!log) return null;
@@ -4246,8 +4252,11 @@ function printLabAIAddMessage(text, role, options = {}) {
       retry.addEventListener("click", () => { const last=[...printLabAIHistory].reverse().find(item=>item.role==="user"); if(last) printLabAISend(last.text); });
       actions.append(copy,retry); wrap.appendChild(actions);
     }
-  } else log.appendChild(bubble);
-  log.scrollTop = log.scrollHeight;
+    printLabAIScrollToMessage(wrap);
+  } else {
+    log.appendChild(bubble);
+    log.scrollTop = log.scrollHeight;
+  }
   return bubble;
 }
 function printLabAIRenderProductCards(reply) {
@@ -4264,7 +4273,7 @@ function printLabAIRenderProductCards(reply) {
     card.addEventListener("click", () => { if (typeof window.openModal === "function") window.openModal(product.id); });
     grid.appendChild(card);
   });
-  log.appendChild(grid); log.scrollTop=log.scrollHeight;
+  log.appendChild(grid);
 }
 
 function printLabAISetMode(mode) {
@@ -4275,12 +4284,7 @@ function printLabAISetMode(mode) {
   if (back) back.hidden = !active;
   if (log) log.hidden = !active;
   if (active && log && !log.children.length) {
-    if (printLabAIHistory.length) {
-      printLabAIAddMessage("Que bom ter você de volta! 💚 Vou continuar nossa conversa de onde paramos.", "bot");
-      printLabAIHistory.forEach(item => printLabAIAddMessage(item.text, item.role === "user" ? "user" : "bot", { feedback: false, actions: item.role !== "user" }));
-    } else {
-      printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintLab 3D. Posso ajudar a encontrar produtos, comparar opções, explicar impressão 3D e organizar uma encomenda personalizada. Você pode digitar livremente ou usar os recursos de voz e imagem.", "bot");
-    }
+    printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintLab 3D. Posso ajudar a encontrar produtos, comparar opções, explicar impressão 3D e organizar uma encomenda personalizada. Você pode digitar livremente ou usar os recursos de voz e imagem.", "bot");
   }
   if (active) byId("pl-ai-input")?.focus();
 }
@@ -4321,7 +4325,6 @@ async function printLabAISend(message) {
     printLabAIRenderProductCards(data.reply);
     printLabAIHistory.push({ role: "model", text: data.reply });
     printLabAIHistory = printLabAIHistory.slice(-12);
-    localStorage.setItem(PRINTLAB_AI_HISTORY_KEY, JSON.stringify(printLabAIHistory));
   } catch (error) {
     pending.remove();
     printLabAIAddMessage("Não consegui acessar a assistente agora. Você pode tentar novamente ou falar com uma pessoa pelo WhatsApp. 💚", "bot");
@@ -4365,7 +4368,7 @@ async function printLabAISubmitOrderReview(event){
   if(!description){alert("Descreva o que deseja encomendar.");return;}
   const files=[...(byId("pl-order-images").files||[])];if(files.length>5){alert("Envie no máximo 5 imagens.");return;}
   const color=byId("pl-order-color").value.trim(),measures=byId("pl-order-measures").value.trim(),notes=byId("pl-order-details").value.trim();
-  const summary=`ENCOMENDA PERSONALIZADA\n\nCliente: ${customerName}\nE-mail: ${customerEmail}\nTelefone: ${customerPhone}\n\nO que deseja: ${description}\nFinalidade: ${purpose||"Não informado"}\nQuantidade: ${quantity}\nCor: ${color||"A definir"}\nMedidas: ${measures||"A definir"}\nDetalhes: ${notes||"Nenhum"}\nImagens: ${files.length}\n\nA solicitação será enviada para análise da PrintLab, sem preço ou produção aprovados.\n\nConfirmar envio?`;
+  const summary=`ENCOMENDA PERSONALIZADA\n\nCliente: ${customerName}\nE-mail: ${customerEmail}\nTelefone: ${customerPhone}\n\nO que deseja: ${description}\nQuantidade: ${quantity}\nCor: ${color||"A definir"}\nMedidas: ${measures||"A definir"}\nDetalhes: ${notes||"Nenhum"}\nImagens: ${files.length}\n\nA solicitação será enviada para análise da PrintLab, sem preço ou produção aprovados.\n\nConfirmar envio?`;
   if(!confirm(summary))return;
   const button=byId("pl-order-review");button.disabled=true;button.textContent="Enviando solicitação…";
   try{
@@ -4373,7 +4376,7 @@ async function printLabAISubmitOrderReview(event){
     const data={userId:currentUser.uid,customerName,customerEmail,customerPhone,description,quantity,color,measures,notes,images:imageUrls,quotedPrice:null,status:"recebida",source:"assistente_ia",createdBy:"ai",createdByType:"ai",origin:"assistente_ia",conversationSummary:printLabAIHistory.slice(-10).map(m=>`${m.role}: ${m.text}`).join("\n").slice(0,5000),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
     const requestRef=await addDoc(collection(db,"customRequests"),data);
     byId("pl-ai-order-layer").hidden=true;printLabAIAddMessage(`Sua solicitação foi enviada! 💚\n\nNúmero de referência: ${requestRef.id}\nStatus: Aguardando análise.\n\nEla já está vinculada à sua conta e aparecerá em suas encomendas personalizadas. A equipe da PrintLab vai avaliar os detalhes e retornar com as próximas informações.`,"bot");
-    printLabAIHistory.push({role:"model",text:`Solicitação personalizada enviada. Referência: ${requestRef.id}. Status: aguardando análise.`});printLabAIHistory=printLabAIHistory.slice(-12);localStorage.setItem(PRINTLAB_AI_HISTORY_KEY,JSON.stringify(printLabAIHistory));
+    printLabAIHistory.push({role:"model",text:`Solicitação personalizada enviada. Referência: ${requestRef.id}. Status: aguardando análise.`});printLabAIHistory=printLabAIHistory.slice(-12);
     showToast("Encomenda enviada para análise!");
   }catch(error){console.error("Falha ao criar encomenda pela IA:",error);alert(`Não foi possível enviar a encomenda. ${firebaseMessage(error)}\n\nSe aparecer falta de permissão, será necessário ajustar as regras do Firestore para permitir que cada cliente autenticado crie somente solicitações vinculadas ao próprio UID.`);}
   finally{button.disabled=false;button.textContent="Revisar encomenda";}

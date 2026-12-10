@@ -4176,7 +4176,8 @@ async function printLabAISend(message) {
     // Os produtos são os mesmos já carregados pelo listener do Firestore na loja.
     const catalog = products.slice(0, 200).map(p => ({
       id: p.id, name: p.name || "", description: p.description || "",
-      price: p.price ?? null, category: p.category || "", colors: p.colors || ""
+      price: p.price ?? null, category: p.category || "", colors: p.colors || "",
+      isKit: p.isKit === true, kitItems: Array.isArray(p.kitItems) ? p.kitItems.map(item => ({ name: item.name || "", qty: Number(item.qty) || 1 })) : []
     }));
     const response = await fetch(PRINTLAB_AI_ENDPOINT, {
       method: "POST",

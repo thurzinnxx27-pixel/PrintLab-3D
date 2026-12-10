@@ -731,6 +731,27 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   .pl-ai-product img{height:105px;}
 }
 
+
+/* Chat em foco: mais área para ler as respostas, sem atalhos ocupando espaço */
+.pl-ai-panel{right:20px;bottom:20px;width:min(760px,calc(100vw - 40px));height:calc(100dvh - 40px);max-height:none;border-radius:22px;}
+.pl-ai-log{flex:1 1 auto;min-height:0;padding:22px;gap:16px;}
+.pl-ai-msg{max-width:96%;font-size:16px;line-height:1.7;padding:15px 18px;}
+.pl-ai-msg-wrap{width:100%;}
+.pl-ai-products{width:min(100%,560px);}
+.pl-ai-product img{height:150px;}
+.pl-ai-form{flex:0 0 auto;padding:16px;}
+.pl-ai-input{font-size:16px;min-height:50px;}
+.pl-ai-send{min-width:88px;}
+@media(max-width:520px){
+  .pl-ai-panel{inset:5px;width:auto;height:auto;max-height:none;border-radius:16px;}
+  .pl-ai-log{padding:14px;gap:12px;}
+  .pl-ai-msg{max-width:98%;font-size:15px;line-height:1.65;padding:12px 14px;}
+  .pl-ai-form{padding:10px;}
+  .pl-ai-input{min-height:46px;padding:11px 12px;}
+  .pl-ai-send{min-width:72px;padding:0 12px;}
+  .pl-ai-product img{height:112px;}
+}
+
 </style>
 </head>
 <body>
@@ -1444,15 +1465,6 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   </div>
   <button class="pl-ai-back" id="pl-ai-back" type="button" hidden>← Voltar às opções</button>
   <div class="pl-ai-log" id="pl-ai-log" aria-live="polite"></div>
-  <div class="pl-ai-quick" id="pl-ai-quick" hidden>
-    <span>Como posso ajudar?</span>
-    <div class="pl-ai-quick-list">
-      <button type="button" data-ai-prompt="Quais produtos vocês têm disponíveis?">🛍️ Ver produtos</button>
-      <button type="button" data-ai-prompt="Quais são os preços dos produtos?">💰 Consultar preços</button>
-      <button type="button" data-ai-prompt="Como funciona a entrega e o frete?">🚚 Entrega e frete</button>
-      <button type="button" data-ai-prompt="Como faço para acompanhar meu pedido?">📦 Acompanhar pedido</button>
-    </div>
-  </div>
   <form class="pl-ai-form" id="pl-ai-form" hidden>
     <input class="pl-ai-input" id="pl-ai-input" maxlength="4000" autocomplete="off" placeholder="Digite sua dúvida..." aria-label="Sua mensagem">
     <button class="pl-ai-send" id="pl-ai-send" type="submit">Enviar</button>
@@ -4238,9 +4250,8 @@ function printLabAIRenderProductCards(reply) {
 }
 
 function printLabAISetMode(mode) {
-  const choices = byId("pl-ai-choices"), form = byId("pl-ai-form"), back = byId("pl-ai-back"), log = byId("pl-ai-log"), quick = byId("pl-ai-quick");
+  const choices = byId("pl-ai-choices"), form = byId("pl-ai-form"), back = byId("pl-ai-back"), log = byId("pl-ai-log");
   const active = mode === "ai";
-  if (quick) quick.hidden = !active;
   if (choices) choices.hidden = active;
   if (form) form.hidden = !active;
   if (back) back.hidden = !active;
@@ -4339,7 +4350,6 @@ function initPrintLabAI() {
   byId("pl-ai-launch")?.addEventListener("click", printLabAIOpen);
   byId("pl-ai-close")?.addEventListener("click", printLabAIClose);
   byId("pl-ai-start")?.addEventListener("click", () => printLabAISetMode("ai"));
-  byId("pl-ai-quick")?.querySelectorAll("[data-ai-prompt]").forEach(button => button.addEventListener("click", () => printLabAISend(button.dataset.aiPrompt || "")));
   byId("pl-ai-back")?.addEventListener("click", () => printLabAISetMode("choices"));
   byId("pl-ai-human")?.addEventListener("click", () => {
     const link = waLink(CONFIG.whatsappAdmin, "Olá! Vim pelo atendimento do site PrintLab 3D e gostaria de falar com uma pessoa.");

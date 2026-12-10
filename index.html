@@ -699,6 +699,38 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 .pl-ai-log{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}.pl-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}.pl-ai-msg.bot{align-self:flex-start;background:var(--bg-soft,#f1f3f2);border:1px solid var(--border,#ddd)}.pl-ai-msg.user{align-self:flex-end;background:var(--green,#16834b);color:white}.pl-ai-msg-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:100%}.pl-ai-typing{display:flex;align-items:center;gap:5px;min-height:38px}.pl-ai-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted,#777);animation:plTyping .9s infinite ease-in-out}.pl-ai-typing i:nth-child(2){animation-delay:.15s}.pl-ai-typing i:nth-child(3){animation-delay:.3s}@keyframes plTyping{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}.pl-ai-feedback{display:flex;gap:6px;margin-left:4px}.pl-ai-feedback button{border:1px solid var(--border,#ddd);background:var(--card,#fff);color:var(--muted,#666);border-radius:999px;padding:4px 8px;font-size:11px;cursor:pointer}.pl-ai-feedback button.selected{border-color:var(--green,#16834b);background:var(--green-soft,#e7f5ec);color:var(--green-dark,#126b3e)}.pl-ai-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 5px;width:min(100%,330px)}.pl-ai-product{border:1px solid var(--border,#ddd);border-radius:12px;overflow:hidden;background:var(--card,#fff);color:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}.pl-ai-product img{width:100%;height:105px;object-fit:cover;display:block;background:var(--bg-soft,#f3f3f3)}.pl-ai-product-info{padding:8px}.pl-ai-product strong{font-size:11px;line-height:1.3;display:block}.pl-ai-product small{display:block;color:var(--green-dark,#126b3e);font-weight:800;margin-top:5px;font-size:12px}.pl-ai-product em{font-style:normal;font-size:10px;color:var(--muted,#777)}.pl-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border,#ddd)}.pl-ai-input{min-width:0;flex:1;border:1px solid var(--border,#ccc);border-radius:12px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit}.pl-ai-send{border:0;border-radius:12px;padding:0 15px;background:var(--green,#16834b);color:#fff;font-weight:800;cursor:pointer}.pl-ai-send:disabled{opacity:.55;cursor:wait}.pl-ai-back{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;margin:0 14px 8px;align-self:flex-start}
 @media(max-width:520px){.pl-ai-products{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-ai-product img{height:92px}.pl-ai-launch{right:14px;bottom:82px;padding:8px 13px 8px 9px}.pl-ai-launch-icon{width:34px;height:34px}.pl-ai-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 155px))}.pl-ai-invite{right:14px;bottom:145px;width:min(300px,calc(100vw - 28px))}}
 
+
+/* Ajuste de leitura: janela de atendimento maior e mensagens mais confortáveis */
+.pl-ai-panel{width:min(480px,calc(100vw - 32px));height:min(720px,calc(100dvh - 155px));}
+.pl-ai-log{padding:18px;gap:14px;min-height:0;}
+.pl-ai-msg{max-width:94%;padding:13px 15px;font-size:15px;line-height:1.6;}
+.pl-ai-msg-wrap{gap:7px;}
+.pl-ai-products{width:min(100%,390px);gap:10px;}
+.pl-ai-product img{height:125px;}
+.pl-ai-product-info{padding:10px;}
+.pl-ai-product strong{font-size:12px;line-height:1.4;}
+.pl-ai-product small{font-size:13px;}
+.pl-ai-quick{padding:0 16px 13px;}
+.pl-ai-quick>span{font-size:12px;margin:10px 0 8px;}
+.pl-ai-quick-list{gap:7px;}
+.pl-ai-quick-list button{font-size:12px;padding:8px 11px;}
+.pl-ai-form{padding:14px;gap:9px;}
+.pl-ai-input{padding:13px 14px;font-size:15px;}
+.pl-ai-send{padding:0 18px;}
+@media(max-width:520px){
+  .pl-ai-panel{inset:8px 8px 8px;width:auto;height:auto;max-height:none;border-radius:18px;}
+  .pl-ai-head{padding:15px 16px;flex-shrink:0;}
+  .pl-ai-log{padding:15px;gap:13px;}
+  .pl-ai-msg{max-width:96%;font-size:15px;line-height:1.58;padding:12px 14px;}
+  .pl-ai-quick{padding:0 12px 10px;flex-shrink:0;}
+  .pl-ai-quick-list{flex-wrap:nowrap;overflow-x:auto;padding:1px 0 5px;scrollbar-width:thin;}
+  .pl-ai-quick-list button{white-space:nowrap;flex:0 0 auto;}
+  .pl-ai-form{padding:10px;flex-shrink:0;}
+  .pl-ai-input{font-size:16px;padding:12px;}
+  .pl-ai-products{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;}
+  .pl-ai-product img{height:105px;}
+}
+
 </style>
 </head>
 <body>

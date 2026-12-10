@@ -752,6 +752,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   .pl-ai-product img{height:112px;}
 }
 
+
+/* PrintLab AI 2.0: ferramentas de conversa e encomenda personalizada */
+.pl-ai-head-actions{display:flex;align-items:center;gap:8px}.pl-ai-order-shortcut{border:1px solid #ffffff66;background:#ffffff18;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer}.pl-ai-tool{flex:0 0 auto;border:1px solid var(--border,#ddd);background:var(--bg-soft,#f4f5f4);color:inherit;border-radius:11px;min-width:42px;padding:0 10px;font-size:18px;cursor:pointer}.pl-ai-attachments{padding:7px 14px;border-top:1px solid var(--border,#ddd);font-size:12px;color:var(--muted,#777)}.pl-ai-attachment-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg-soft,#f4f5f4);border:1px solid var(--border,#ddd);padding:5px 8px;border-radius:8px;margin:2px}.pl-ai-msg-actions{display:flex;gap:6px;margin:2px 0 0 4px}.pl-ai-msg-actions button{border:1px solid var(--border,#ddd);background:var(--card,#fff);color:var(--muted,#666);border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}.pl-ai-order-layer{position:absolute;inset:64px 0 0;z-index:4;background:var(--card,#fff);overflow:auto;padding:18px}.pl-ai-order-card{max-width:720px;margin:0 auto}.pl-ai-order-card h3{margin:0 0 6px;font-size:20px}.pl-ai-order-card p{color:var(--muted,#777);font-size:13px;line-height:1.5}.pl-ai-order-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.pl-ai-order-field{display:grid;gap:5px;margin:10px 0}.pl-ai-order-field label{font-size:12px;font-weight:800}.pl-ai-order-field input,.pl-ai-order-field textarea,.pl-ai-order-field select{width:100%;box-sizing:border-box;border:1px solid var(--border,#ccc);border-radius:10px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit;font-size:14px}.pl-ai-order-field textarea{min-height:86px;resize:vertical}.pl-ai-order-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.pl-ai-order-actions button{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.pl-ai-order-cancel{background:var(--bg-soft,#eee);color:inherit}.pl-ai-order-submit{background:var(--green,#16834b);color:#fff}.pl-ai-order-note{padding:10px;border-radius:10px;background:var(--bg-soft,#f3f5f3);font-size:12px;color:var(--muted,#666);margin:12px 0}.pl-ai-order-preview{display:flex;gap:7px;flex-wrap:wrap}.pl-ai-order-preview img{width:68px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--border,#ddd)}
+@media(max-width:520px){.pl-ai-order-grid{grid-template-columns:1fr}.pl-ai-order-layer{inset:58px 0 0;padding:13px}.pl-ai-order-shortcut{font-size:11px;padding:7px 8px}.pl-ai-tool{min-width:36px;padding:0 8px}}
+
 </style>
 </head>
 <body>
@@ -1458,17 +1463,22 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   <span class="pl-ai-online" aria-hidden="true"></span>
 </button>
 <section class="pl-ai-panel" id="pl-ai-panel" aria-label="Atendimento PrintLab" aria-hidden="true">
-  <header class="pl-ai-head"><div><strong>PrintLab 3D</strong><small>Assistente virtual</small></div><button class="pl-ai-close" id="pl-ai-close" type="button" aria-label="Fechar atendimento">×</button></header>
+  <header class="pl-ai-head"><div><strong>PrintLab 3D</strong><small>Assistente virtual</small></div><div class="pl-ai-head-actions"><button class="pl-ai-order-shortcut" id="pl-ai-order-open" type="button" title="Criar encomenda personalizada">＋ Encomenda</button><button class="pl-ai-close" id="pl-ai-close" type="button" aria-label="Fechar atendimento">×</button></div></header>
   <div class="pl-ai-choices" id="pl-ai-choices">
     <button class="pl-ai-choice" id="pl-ai-start" type="button">🤖 Conversar com a assistente<small>Tire dúvidas e encontre produtos do catálogo.</small></button>
     <button class="pl-ai-choice" id="pl-ai-human" type="button">💬 Falar com uma pessoa<small>Abra o atendimento humano pelo WhatsApp.</small></button>
+    <button class="pl-ai-choice" id="pl-ai-order-choice" type="button">🧩 Criar encomenda personalizada com IA<small>Conte sua ideia, envie referências e revise antes de enviar.</small></button>
   </div>
   <button class="pl-ai-back" id="pl-ai-back" type="button" hidden>← Voltar às opções</button>
   <div class="pl-ai-log" id="pl-ai-log" aria-live="polite"></div>
   <form class="pl-ai-form" id="pl-ai-form" hidden>
-    <input class="pl-ai-input" id="pl-ai-input" maxlength="4000" autocomplete="off" placeholder="Digite sua dúvida..." aria-label="Sua mensagem">
+    <button class="pl-ai-tool" id="pl-ai-attach" type="button" title="Anexar imagem">＋</button><input id="pl-ai-image-input" type="file" accept="image/*" multiple hidden>
+    <input class="pl-ai-input" id="pl-ai-input" maxlength="4000" autocomplete="off" placeholder="Digite sua mensagem..." aria-label="Sua mensagem">
+    <button class="pl-ai-tool" id="pl-ai-voice" type="button" title="Ditado por voz">🎙️</button>
     <button class="pl-ai-send" id="pl-ai-send" type="submit">Enviar</button>
   </form>
+  <div class="pl-ai-attachments" id="pl-ai-attachments" hidden></div>
+  <div class="pl-ai-order-layer" id="pl-ai-order-layer" hidden></div>
 </section>
 <div class="pl-ai-invite" id="pl-ai-invite" role="dialog" aria-label="Convite para receber ajuda">
   <div class="pl-ai-invite-top"><span class="pl-ai-invite-avatar" aria-hidden="true">🤖</span><strong>Posso ajudar você?</strong></div>
@@ -3281,7 +3291,7 @@ function renderClientCustomRequests(){
   const box=byId("client-custom-requests");if(!box)return;
   if(!myCustomRequests.length){box.innerHTML='<div class="empty">Você ainda não tem encomendas personalizadas.</div>';return;}
   const labels={recebida:"Recebida",analise:"Em análise",orcamento:"Orçamento enviado",aprovada:"Aprovada — pedido criado",recusada:"Cancelada / não será produzida",concluida:"Concluída"};
-  box.innerHTML=myCustomRequests.map(r=>`<article class="crm-item"><div class="crm-item-head"><strong>Encomenda personalizada</strong><span class="badge">${labels[r.status]||"Recebida"}</span></div><p style="font-size:13px">${esc(r.description||"")}</p><div class="crm-muted">${Number(r.quantity)||1} unidade(s) ${r.color?"· "+esc(r.color):""} ${r.measures?"· "+esc(r.measures):""}</div>${r.quotedPrice!==null&&r.quotedPrice!==undefined?`<strong>Orçamento: ${fmt(r.quotedPrice)}</strong>`:"<span class='crm-muted'>Orçamento em análise</span>"}${r.convertedOrderId?`<p class="crm-muted">Seu pedido ${esc(r.convertedOrderId)} também está disponível abaixo em Meus Pedidos.</p>`:""}<div class="crm-preview">${(r.images||[]).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Imagem da encomenda"></a>`).join("")}</div></article>`).join("");
+  box.innerHTML=myCustomRequests.map(r=>`<article class="crm-item"><div class="crm-item-head"><strong>Encomenda personalizada ${r.source === "assistente_ia" ? "· 🤖 IA" : ""}</strong><span class="badge">${labels[r.status]||"Recebida"}</span></div><p style="font-size:13px">${esc(r.description||"")}</p><div class="crm-muted">${Number(r.quantity)||1} unidade(s) ${r.color?"· "+esc(r.color):""} ${r.measures?"· "+esc(r.measures):""}</div>${r.quotedPrice!==null&&r.quotedPrice!==undefined?`<strong>Orçamento: ${fmt(r.quotedPrice)}</strong>`:"<span class='crm-muted'>Orçamento em análise</span>"}${r.convertedOrderId?`<p class="crm-muted">Seu pedido ${esc(r.convertedOrderId)} também está disponível abaixo em Meus Pedidos.</p>`:""}<div class="crm-preview">${(r.images||[]).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Imagem da encomenda"></a>`).join("")}</div></article>`).join("");
 }
 
 function orderTimelineHTML(order) {
@@ -3835,8 +3845,8 @@ async function loadCustomRequests(){
     let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
     const filter=byId("crm-request-filter")?.value||"all";if(filter!=="all")rows=rows.filter(r=>r.status===filter);
     box.innerHTML=rows.length?rows.map(r=>`<article class="crm-item">
-      <div class="crm-item-head"><strong>${esc(r.customerName||"Cliente")}</strong><span class="badge">${esc(({recebida:"Recebida",analise:"Em análise",orcamento:"Orçamento enviado",aprovada:"Aprovada",recusada:"Cancelada / recusada",concluida:"Concluída"})[r.status]||r.status||"Recebida")}</span></div>
-      <div class="crm-muted">${esc(r.customerPhone||"")} ${r.userId?"· Conta vinculada":"· Sem conta vinculada"}</div>
+      <div class="crm-item-head"><strong>${esc(r.customerName||"Cliente")}</strong><span class="badge">${r.source === "assistente_ia" ? "🤖 Criada pela IA · " : ""}${esc(({recebida:"Recebida",analise:"Em análise",orcamento:"Orçamento enviado",aprovada:"Aprovada",recusada:"Cancelada / recusada",concluida:"Concluída"})[r.status]||r.status||"Recebida")}</span></div>
+      <div class="crm-muted">${esc(r.customerPhone||"")} ${r.userId?"· Conta vinculada":"· Sem conta vinculada"} ${r.source === "assistente_ia" ? "· 🤖 Criada pela IA" : ""}</div>
       <p style="font-size:13px;margin:8px 0">${esc(r.description||"")}</p><div class="crm-muted">${Number(r.quantity)||1} unidade(s) ${r.color?"· "+esc(r.color):""} ${r.measures?"· "+esc(r.measures):""}</div>
       ${r.quotedPrice!==null&&r.quotedPrice!==undefined?`<strong>Orçamento: ${fmt(r.quotedPrice)}</strong>`:"<span class='crm-muted'>Sem orçamento definido</span>"}
       <div class="crm-preview">${(r.images||[]).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Referência enviada"></a>`).join("")}</div>
@@ -4228,6 +4238,14 @@ function printLabAIAddMessage(text, role, options = {}) {
       }));
       wrap.appendChild(feedback);
     }
+    if (options.actions !== false) {
+      const actions = document.createElement("div"); actions.className = "pl-ai-msg-actions";
+      const copy = document.createElement("button"); copy.type="button"; copy.textContent="Copiar";
+      copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(String(text)); copy.textContent="Copiado ✓"; } catch (_) { copy.textContent="Não foi possível copiar"; } });
+      const retry = document.createElement("button"); retry.type="button"; retry.textContent="Refazer pergunta";
+      retry.addEventListener("click", () => { const last=[...printLabAIHistory].reverse().find(item=>item.role==="user"); if(last) printLabAISend(last.text); });
+      actions.append(copy,retry); wrap.appendChild(actions);
+    }
   } else log.appendChild(bubble);
   log.scrollTop = log.scrollHeight;
   return bubble;
@@ -4257,7 +4275,12 @@ function printLabAISetMode(mode) {
   if (back) back.hidden = !active;
   if (log) log.hidden = !active;
   if (active && log && !log.children.length) {
-    printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintLab 3D. Posso ajudar a encontrar produtos, consultar preços e tirar dúvidas sobre pedidos e entregas. Por onde começamos?", "bot");
+    if (printLabAIHistory.length) {
+      printLabAIAddMessage("Que bom ter você de volta! 💚 Vou continuar nossa conversa de onde paramos.", "bot");
+      printLabAIHistory.forEach(item => printLabAIAddMessage(item.text, item.role === "user" ? "user" : "bot", { feedback: false, actions: item.role !== "user" }));
+    } else {
+      printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintLab 3D. Posso ajudar a encontrar produtos, comparar opções, explicar impressão 3D e organizar uma encomenda personalizada. Você pode digitar livremente ou usar os recursos de voz e imagem.", "bot");
+    }
   }
   if (active) byId("pl-ai-input")?.focus();
 }
@@ -4308,6 +4331,63 @@ async function printLabAISend(message) {
     byId("pl-ai-input")?.focus();
   }
 }
+
+let printLabAIOrderFiles = [];
+function printLabAIOpenOrder() {
+  const layer=byId("pl-ai-order-layer"); if(!layer)return;
+  layer.hidden=false;
+  layer.innerHTML=`<div class="pl-ai-order-card"><h3>🧩 Sua encomenda personalizada</h3><p>Conte sua ideia com o máximo de detalhes. Você poderá revisar tudo antes de enviar. A solicitação só será criada depois da sua confirmação.</p>
+    <div class="pl-ai-order-note">🔐 Para vincular a encomenda à sua conta, é necessário estar conectado e ter nome, e-mail e telefone atualizados no perfil.</div>
+    <form id="pl-ai-order-form">
+      <div class="pl-ai-order-field"><label for="pl-order-description">O que você deseja que a PrintLab produza? *</label><textarea id="pl-order-description" required maxlength="2500" placeholder="Ex.: Quero um suporte personalizado para meu controle..."></textarea></div>
+      <div class="pl-ai-order-grid"><div class="pl-ai-order-field"><label for="pl-order-purpose">Para que será usado?</label><input id="pl-order-purpose" maxlength="300" placeholder="Ex.: organizar minha mesa"></div><div class="pl-ai-order-field"><label for="pl-order-qty">Quantidade *</label><input id="pl-order-qty" type="number" min="1" max="50" value="1" required></div></div>
+      <div class="pl-ai-order-grid"><div class="pl-ai-order-field"><label for="pl-order-color">Cor desejada</label><input id="pl-order-color" maxlength="120" placeholder="Ex.: preto fosco"></div><div class="pl-ai-order-field"><label for="pl-order-measures">Medidas aproximadas</label><input id="pl-order-measures" maxlength="300" placeholder="Ex.: 15 x 8 x 4 cm"></div></div>
+      <div class="pl-ai-order-field"><label for="pl-order-details">Detalhes, personalizações e observações</label><textarea id="pl-order-details" maxlength="2000" placeholder="Formato, encaixes, texto, logotipo, preferências..."></textarea></div>
+      <div class="pl-ai-order-field"><label for="pl-order-images">Imagens de referência (até 5 imagens, máximo 5 MB cada)</label><input id="pl-order-images" type="file" accept="image/*" multiple><div class="pl-ai-order-preview" id="pl-order-preview"></div></div>
+      <div class="pl-ai-order-note">📌 A solicitação ficará como <strong>Aguardando análise</strong>. O envio não significa aprovação, preço fechado ou início da produção. Você receberá o retorno pela sua conta.</div>
+      <div class="pl-ai-order-actions"><button type="button" class="pl-ai-order-cancel" id="pl-order-cancel">Voltar à conversa</button><button type="submit" class="pl-ai-order-submit" id="pl-order-review">Revisar encomenda</button></div>
+    </form></div>`;
+  const filesInput=byId("pl-order-images");
+  filesInput.addEventListener("change",()=>{const files=[...(filesInput.files||[])];const preview=byId("pl-order-preview");if(files.length>5){alert("Você pode enviar até 5 imagens.");filesInput.value="";return;}if(files.some(f=>!f.type.startsWith("image/")||f.size>5*1024*1024)){alert("Use somente imagens de até 5 MB cada.");filesInput.value="";return;}preview.innerHTML="";files.forEach(file=>{const img=document.createElement("img");img.alt=file.name;img.src=URL.createObjectURL(file);preview.appendChild(img);});});
+  byId("pl-order-cancel").addEventListener("click",()=>{layer.hidden=true;});
+  byId("pl-ai-order-form").addEventListener("submit",printLabAISubmitOrderReview);
+}
+async function printLabAISubmitOrderReview(event){
+  event.preventDefault();
+  if(!currentUser){alert("Para enviar uma encomenda personalizada, entre na sua conta ou faça seu cadastro. Vou abrir a área da sua conta.");byId("pl-ai-order-layer").hidden=true;printLabAIClose();window.showView("account");return;}
+  const profile=currentUserProfile||{};
+  const customerName=String(profile.name||currentUser.displayName||"").trim();
+  const customerEmail=String(profile.email||currentUser.email||"").trim();
+  const customerPhone=String(profile.phone||currentUser.phoneNumber||"").trim();
+  if(!customerName||!customerEmail||!customerPhone){alert("Antes de enviar, complete seu perfil com nome, e-mail e telefone. Vou abrir sua conta para você atualizar os dados.");byId("pl-ai-order-layer").hidden=true;printLabAIClose();window.showView("account");return;}
+  const description=byId("pl-order-description").value.trim();
+  const quantity=Math.max(1,Math.min(50,Number(byId("pl-order-qty").value)||1));
+  if(!description){alert("Descreva o que deseja encomendar.");return;}
+  const files=[...(byId("pl-order-images").files||[])];if(files.length>5){alert("Envie no máximo 5 imagens.");return;}
+  const purpose=byId("pl-order-purpose").value.trim(),color=byId("pl-order-color").value.trim(),measures=byId("pl-order-measures").value.trim(),notes=byId("pl-order-details").value.trim();
+  const summary=`ENCOMENDA PERSONALIZADA\n\nCliente: ${customerName}\nE-mail: ${customerEmail}\nTelefone: ${customerPhone}\n\nO que deseja: ${description}\nFinalidade: ${purpose||"Não informado"}\nQuantidade: ${quantity}\nCor: ${color||"A definir"}\nMedidas: ${measures||"A definir"}\nDetalhes: ${notes||"Nenhum"}\nImagens: ${files.length}\n\nA solicitação será enviada para análise da PrintLab, sem preço ou produção aprovados.\n\nConfirmar envio?`;
+  if(!confirm(summary))return;
+  const button=byId("pl-order-review");button.disabled=true;button.textContent="Enviando solicitação…";
+  try{
+    const imageUrls=[];for(const file of files)imageUrls.push(await uploadCloudinaryImage(file,5*1024*1024));
+    const data={userId:currentUser.uid,customerName,customerEmail,customerPhone,description,quantity,color,measures,purpose,notes,images:imageUrls,quotedPrice:null,status:"recebida",source:"assistente_ia",createdBy:"ai",createdByType:"ai",origin:"assistente_ia",conversationSummary:printLabAIHistory.slice(-10).map(m=>`${m.role}: ${m.text}`).join("\n").slice(0,5000),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+    const requestRef=await addDoc(collection(db,"customRequests"),data);
+    byId("pl-ai-order-layer").hidden=true;printLabAIAddMessage(`Sua solicitação foi enviada! 💚\n\nNúmero de referência: ${requestRef.id}\nStatus: Aguardando análise.\n\nEla já está vinculada à sua conta e aparecerá em suas encomendas personalizadas. A equipe da PrintLab vai avaliar os detalhes e retornar com as próximas informações.`,"bot");
+    printLabAIHistory.push({role:"model",text:`Solicitação personalizada enviada. Referência: ${requestRef.id}. Status: aguardando análise.`});printLabAIHistory=printLabAIHistory.slice(-12);localStorage.setItem(PRINTLAB_AI_HISTORY_KEY,JSON.stringify(printLabAIHistory));
+    showToast("Encomenda enviada para análise!");
+  }catch(error){console.error("Falha ao criar encomenda pela IA:",error);alert(`Não foi possível enviar a encomenda. ${firebaseMessage(error)}\n\nSe aparecer falta de permissão, será necessário ajustar as regras do Firestore para permitir que cada cliente autenticado crie somente solicitações vinculadas ao próprio UID.`);}
+  finally{button.disabled=false;button.textContent="Revisar encomenda";}
+}
+function printLabAIStartVoice(){
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){alert("O ditado por voz não está disponível neste navegador. Você ainda pode digitar normalmente.");return;}
+  const recognition=new Speech();recognition.lang="pt-BR";recognition.interimResults=false;recognition.maxAlternatives=1;
+  const button=byId("pl-ai-voice");button.textContent="🔴";button.disabled=true;
+  recognition.onresult=event=>{const said=event.results?.[0]?.[0]?.transcript||"";const input=byId("pl-ai-input");input.value=(input.value?input.value+" ":"")+said;input.focus();};
+  recognition.onerror=()=>alert("Não consegui reconhecer sua fala. Confira a permissão do microfone e tente novamente.");
+  recognition.onend=()=>{button.textContent="🎙️";button.disabled=false;};
+  try{recognition.start();}catch(_){button.textContent="🎙️";button.disabled=false;}
+}
 function printLabAIStartDirect() {
   byId("pl-ai-invite")?.classList.remove("show");
   printLabAIOpen();
@@ -4351,8 +4431,15 @@ function initPrintLabAI() {
   byId("pl-ai-close")?.addEventListener("click", printLabAIClose);
   byId("pl-ai-start")?.addEventListener("click", () => printLabAISetMode("ai"));
   byId("pl-ai-back")?.addEventListener("click", () => printLabAISetMode("choices"));
+  byId("pl-ai-order-open")?.addEventListener("click", printLabAIOpenOrder);
+  byId("pl-ai-order-choice")?.addEventListener("click", () => { printLabAISetMode("ai"); printLabAIOpenOrder(); });
+  byId("pl-ai-voice")?.addEventListener("click", printLabAIStartVoice);
+  byId("pl-ai-attach")?.addEventListener("click", () => byId("pl-ai-image-input")?.click());
+  byId("pl-ai-image-input")?.addEventListener("change", () => { const files=[...(byId("pl-ai-image-input").files||[])]; if(files.length) { alert("As imagens podem ser enviadas junto com uma encomenda personalizada pelo botão ＋ Encomenda. O chat atual ainda não interpreta imagens automaticamente."); byId("pl-ai-image-input").value=""; } });
   byId("pl-ai-human")?.addEventListener("click", () => {
-    const link = waLink(CONFIG.whatsappAdmin, "Olá! Vim pelo atendimento do site PrintLab 3D e gostaria de falar com uma pessoa.");
+    const context=printLabAIHistory.slice(-8).map(item=>`${item.role === "user" ? "Cliente" : "Assistente"}: ${item.text}`).join("\n");
+    const message="Olá! Vim pelo atendimento do site PrintLab 3D e gostaria de falar com uma pessoa.\n\nResumo da conversa com a assistente:\n"+(context||"O cliente ainda não iniciou uma conversa.");
+    const link = waLink(CONFIG.whatsappAdmin, message);
     if (link) window.open(link, "_blank", "noopener,noreferrer");
   });
   byId("pl-ai-form")?.addEventListener("submit", event => {

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrintLab 3D — Impressão 3D sob medida</title>
-<!-- PrintLab 3D: cadastro e login por e-mail e senha, sem autenticação por SMS. -->
+<title>PrintTech 3D — Impressão 3D sob medida</title>
+<!-- PrintTech 3D: cadastro e login por e-mail e senha, sem autenticação por SMS. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -525,7 +525,7 @@ body.dark-theme select:-webkit-autofill {
 .shipping-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
 @media(max-width:520px){ .shipping-option { align-items: flex-start; } .shipping-option-price { font-size: 14px; } .timeline-step{min-width:62px;font-size:9px}.order-timeline{padding:10px 4px} }
 
-/* POP-UP DE ADESÃO AO PRINTLAB REWARDS */
+/* POP-UP DE ADESÃO AO PRINTTECH REWARDS */
 .loyalty-promo-overlay{position:fixed;inset:0;z-index:3000;background:rgba(8,18,12,.68);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .loyalty-promo-overlay.open{opacity:1;visibility:visible}
 .loyalty-promo-card{position:relative;width:min(100%,440px);overflow:hidden;border-radius:24px;background:linear-gradient(145deg,#102b20,#174b32 65%,#087c3a);color:#fff;box-shadow:0 28px 90px rgba(0,0,0,.35);padding:30px 24px 24px;text-align:center;transform:translateY(14px) scale(.98);transition:transform .25s}
@@ -544,7 +544,7 @@ body.dark-theme select:-webkit-autofill {
 @media(max-width:420px){.loyalty-promo-card{padding:27px 19px 21px}.loyalty-promo-card h2{font-size:24px}}
 
 
-/* PRINTLAB 3D — atualização visual, avaliações por produto, estoque e painel */
+/* PRINTTECH 3D — atualização visual, avaliações por produto, estoque e painel */
 .product-card{border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--bg);box-shadow:0 5px 20px rgba(16,24,40,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;cursor:pointer}
 .product-card:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(16,24,40,.12);border-color:rgba(0,174,66,.35)}
 .product-card .product-img{position:relative;background:linear-gradient(145deg,var(--bg-soft),var(--bg));overflow:hidden}
@@ -581,7 +581,7 @@ body.dark-theme select:-webkit-autofill {
 .admin-review-row:last-child{border-bottom:0}
 @media(max-width:700px){.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-card .product-info{padding:13px}.product-card .product-info h3{font-size:14px}.product-card .price{font-size:17px}}
 
-/* PrintLab 3D — experiência visual aprimorada */
+/* PrintTech 3D — experiência visual aprimorada */
 html { scroll-behavior:smooth; }
 body, .view, .product-card, .modal-content, .cart-drawer, .nav-link, .btn {
   transition: background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
@@ -681,7 +681,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 @media(max-width:760px){.crm-grid{grid-template-columns:1fr}.crm-item-head{flex-direction:column}}
 
 
-/* PrintLab AI — botão e convite contextual */
+/* PrintTech AI — botão e convite contextual */
 .pl-ai-launch{position:fixed;right:20px;bottom:88px;z-index:10020;display:flex;align-items:center;gap:10px;border:1px solid #ffffff35;border-radius:999px;padding:10px 17px 10px 11px;background:linear-gradient(135deg,#16834b,#0e693b);color:#fff;font-weight:800;box-shadow:0 9px 30px #0003,0 0 0 4px #16834b18;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .pl-ai-launch:hover{transform:translateY(-3px);box-shadow:0 13px 34px #0004,0 0 0 5px #16834b22}
 .pl-ai-launch-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#ffffff20;font-size:19px}
@@ -753,7 +753,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 }
 
 
-/* PrintLab AI 2.0: ferramentas de conversa e encomenda personalizada */
+/* PrintTech AI 2.0: ferramentas de conversa e encomenda personalizada */
 .pl-ai-head-actions{display:flex;align-items:center;gap:8px}.pl-ai-order-shortcut{border:1px solid #ffffff66;background:#ffffff18;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer}.pl-ai-tool{flex:0 0 auto;border:1px solid var(--border,#ddd);background:var(--bg-soft,#f4f5f4);color:inherit;border-radius:11px;min-width:42px;padding:0 10px;font-size:18px;cursor:pointer}.pl-ai-attachments{padding:7px 14px;border-top:1px solid var(--border,#ddd);font-size:12px;color:var(--muted,#777)}.pl-ai-attachment-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg-soft,#f4f5f4);border:1px solid var(--border,#ddd);padding:5px 8px;border-radius:8px;margin:2px}.pl-ai-msg-actions{display:flex;gap:6px;margin:2px 0 0 4px}.pl-ai-msg-actions button{border:1px solid var(--border,#ddd);background:var(--card,#fff);color:var(--muted,#666);border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}.pl-ai-order-layer{position:absolute;inset:64px 0 0;z-index:4;background:var(--card,#fff);overflow:auto;padding:18px}.pl-ai-order-card{max-width:720px;margin:0 auto}.pl-ai-order-card h3{margin:0 0 6px;font-size:20px}.pl-ai-order-card p{color:var(--muted,#777);font-size:13px;line-height:1.5}.pl-ai-order-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.pl-ai-order-field{display:grid;gap:5px;margin:10px 0}.pl-ai-order-field label{font-size:12px;font-weight:800}.pl-ai-order-field input,.pl-ai-order-field textarea,.pl-ai-order-field select{width:100%;box-sizing:border-box;border:1px solid var(--border,#ccc);border-radius:10px;padding:11px;background:var(--bg,#fff);color:inherit;font:inherit;font-size:14px}.pl-ai-order-field textarea{min-height:86px;resize:vertical}.pl-ai-order-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.pl-ai-order-actions button{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.pl-ai-order-cancel{background:var(--bg-soft,#eee);color:inherit}.pl-ai-order-submit{background:var(--green,#16834b);color:#fff}.pl-ai-order-note{padding:10px;border-radius:10px;background:var(--bg-soft,#f3f5f3);font-size:12px;color:var(--muted,#666);margin:12px 0}.pl-ai-order-preview{display:flex;gap:7px;flex-wrap:wrap}.pl-ai-order-preview img{width:68px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--border,#ddd)}
 @media(max-width:520px){.pl-ai-order-grid{grid-template-columns:1fr}.pl-ai-order-layer{inset:58px 0 0;padding:13px}.pl-ai-order-shortcut{font-size:11px;padding:7px 8px}.pl-ai-tool{min-width:36px;padding:0 8px}}
 
@@ -774,7 +774,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
   <div class="header-inner">
     <a class="brand" href="#" onclick="showView('store');return false;">
       <span class="brand-mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg></span>
-      <span data-store-name>PrintLab 3D</span>
+      <span data-store-name>PrintTech 3D</span>
     </a>
     <nav class="nav">
       <button class="nav-link" onclick="showView('store')">Loja</button>
@@ -855,7 +855,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <div class="about-img"><img src="https://i.postimg.cc/YCsW5cwY/Screenshot-20261028-200248-Whats-App.jpg" alt="Arthur Nass"></div>
         <div class="about-text">
           <h2>Olá, eu sou o Arthur!</h2>
-          <p>A PrintLab 3D nasceu da minha paixão por criar coisas incríveis, camada por camada. Tudo começou como um hobby com a minha Bambu Lab A1 mini, e hoje é o meu jeito de transformar ideias em realidade.</p>
+          <p>A PrintTech 3D nasceu da minha paixão por criar coisas incríveis, camada por camada. Tudo começou como um hobby com a minha Bambu Lab A1 mini, e hoje é o meu jeito de transformar ideias em realidade.</p>
           <p>Cada peça que sai daqui é impressa com muita dedicação, usando filamentos da mais alta qualidade e um cuidado obsessivo com o acabamento. Meu compromisso é entregar não só um objeto, mas uma experiência única e um produto que você vai amar ter em casa.</p>
         </div>
       </div>
@@ -1124,7 +1124,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <button class="tab" id="client-tab-edit" onclick="switchClientTab('edit')">Editar Perfil</button>
       </div>
       <section id="client-content-orders">
-        <div class="card" style="margin-bottom:14px"><h3>📦 Minhas encomendas personalizadas</h3><p class="muted" style="font-size:13px">Veja as solicitações registradas pela PrintLab 3D e acompanhe a análise e o orçamento.</p><div id="client-custom-requests"><div class="empty">Carregando encomendas…</div></div></div>
+        <div class="card" style="margin-bottom:14px"><h3>📦 Minhas encomendas personalizadas</h3><p class="muted" style="font-size:13px">Veja as solicitações registradas pela PrintTech 3D e acompanhe a análise e o orçamento.</p><div id="client-custom-requests"><div class="empty">Carregando encomendas…</div></div></div>
         <div id="client-orders-list"></div>
       </section>
       <section id="client-content-favorites" class="hidden">
@@ -1210,10 +1210,11 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
         <button class="tab" data-tab="products" onclick="switchTab('products')">Produtos</button>
         <button class="tab" data-tab="kits" onclick="switchTab('kits')">🎁 Fazer um kit</button>
         <button class="tab" data-tab="reports" onclick="switchTab('reports')">📊 Relatórios</button>
+        <button class="tab" data-tab="promotions" onclick="switchTab('promotions')">🏷️ Promoções e cupons</button>
         <button class="tab" data-tab="pos" onclick="switchTab('pos')">🛍️ Venda presencial</button>
       </div>
       <section id="tab-overview">
-        <div class="card" style="margin-bottom:16px"><h3>Visão geral da PrintLab 3D</h3><p class="muted" style="font-size:13px">Indicadores atualizados com os dados do site.</p><div id="admin-overview-content"><div class="empty">Carregando indicadores…</div></div></div>
+        <div class="card" style="margin-bottom:16px"><h3>Visão geral da PrintTech 3D</h3><p class="muted" style="font-size:13px">Indicadores atualizados com os dados do site.</p><div id="admin-overview-content"><div class="empty">Carregando indicadores…</div></div></div>
       </section>
       <section id="tab-orders" class="hidden">
         <div class="filters"><select id="order-filter" onchange="renderAdminOrders()"><option value="all">Todos os pedidos</option><option value="novo">Novos</option><option value="producao">Em produção</option><option value="enviado">Enviados</option><option value="concluido">Concluídos</option></select></div>
@@ -1285,6 +1286,42 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
           <h3>Relatório de vendas</h3>
           <p class="muted" style="font-size:13px">Resumo calculado com base nos pedidos com Pix confirmado.</p>
           <div id="sales-report"><div class="empty">Carregando relatório…</div></div>
+        </div>
+      </section>
+      <section id="tab-promotions" class="hidden">
+        <div class="admin-grid">
+          <div class="card">
+            <h3>🏷️ Criar promoção ou cupom</h3>
+            <p class="muted" style="font-size:13px">Cadastre um cupom percentual. Ele poderá ser aplicado no carrinho pelo cliente.</p>
+            <form id="promotion-form" onsubmit="savePromotionCoupon(event)">
+              <label class="field"><span>Nome da promoção *</span><input id="promo-title" required maxlength="80" placeholder="Ex.: Semana do Cliente"></label>
+              <label class="field"><span>Código do cupom *</span><input id="promo-code" required maxlength="24" style="text-transform:uppercase" placeholder="Ex.: PRINT10" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')"></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <label class="field"><span>Desconto (%) *</span><input id="promo-percent" type="number" min="1" max="90" step="1" required placeholder="10"></label>
+                <label class="field"><span>Compra mínima (R$)</span><input id="promo-minimum" type="number" min="0" step="0.01" placeholder="0,00"></label>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <label class="field"><span>Início (opcional)</span><input id="promo-start" type="date"></label>
+                <label class="field"><span>Validade (opcional)</span><input id="promo-end" type="date"></label>
+              </div>
+              <label class="field"><span>Mensagem para divulgar</span><textarea id="promo-message" rows="3" maxlength="500" placeholder="Aproveite seu desconto especial na PrintTech 3D!"></textarea></label>
+              <label class="field" style="display:flex;align-items:center;gap:8px"><input id="promo-active" type="checkbox" checked style="width:auto"><span>Deixar cupom ativo</span></label>
+              <button class="btn btn-primary" type="submit" id="promo-save-btn">Salvar promoção</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Promoções cadastradas</h3>
+            <div id="promotion-list"><div class="empty">Carregando promoções…</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>📲 Divulgar pelo WhatsApp</h3>
+          <p class="muted" style="font-size:13px">Selecione os clientes que autorizaram receber novidades e abra as conversas para enviar a divulgação. O envio é confirmado manualmente dentro do WhatsApp.</p>
+          <label class="field"><span>Mensagem da campanha</span><textarea id="promo-broadcast-message" rows="4" placeholder="Olá! Temos uma promoção especial na PrintTech 3D..."></textarea></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn btn-outline btn-sm" onclick="loadPromotionContacts()">Atualizar contatos</button><button type="button" class="btn btn-ghost btn-sm" onclick="selectPromotionContacts(true)">Selecionar todos</button><button type="button" class="btn btn-ghost btn-sm" onclick="selectPromotionContacts(false)">Limpar seleção</button></div>
+          <div id="promotion-contacts"><div class="empty">Clique em “Atualizar contatos”.</div></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn btn-primary" onclick="openPromotionWhatsApp()">Gerar links do WhatsApp</button><span id="promotion-send-status" class="muted" style="font-size:12px"></span></div>
+          <p class="muted" style="font-size:11px;margin-top:10px">Use apenas contatos que deram consentimento para receber mensagens promocionais. O site não envia mensagens sozinho nem contorna os limites do WhatsApp.</p>
         </div>
       </section>
       <section id="tab-pos" class="hidden">
@@ -1375,17 +1412,17 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 <footer class="pl-footer">
   <div class="container">
     <div class="pl-footer-inner">
-      <div><h3>PrintLab 3D</h3><p>Ideias que ganham forma. Peças impressas em 3D com cuidado, criatividade e atenção aos detalhes.</p><p>Produção em PLA, respeitando as dimensões de impressão disponíveis.</p></div>
+      <div><h3>PrintTech 3D</h3><p>Ideias que ganham forma. Peças impressas em 3D com cuidado, criatividade e atenção aos detalhes.</p><p>Produção em PLA, respeitando as dimensões de impressão disponíveis.</p></div>
       <div><h4>Atendimento</h4><a href="#" onclick="showView('store');document.getElementById('produtos').scrollIntoView({behavior:'smooth'});return false;">Nossos produtos</a><a href="#" onclick="showView('account');return false;">Minha conta e pedidos</a><a href="https://makerworld.com/pt" target="_blank" rel="noopener noreferrer">MakerWorld</a></div>
       <div><h4>Fale com a gente</h4><a class="pl-footer-whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp da loja</a><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Voltar ao topo ↑</a><p>Pagamento via Pix após confirmação do frete.</p></div>
     </div>
-    <div class="pl-footer-bottom">© <span id="pl-footer-year"></span> PrintLab 3D. Feito com criatividade e impressão 3D.</div>
+    <div class="pl-footer-bottom">© <span id="pl-footer-year"></span> PrintTech 3D. Feito com criatividade e impressão 3D.</div>
   </div>
 </footer>
 
 
 <footer class="site-footer">
-  <strong data-store-name>PrintLab 3D</strong> · Impressão 3D sob medida<br>
+  <strong data-store-name>PrintTech 3D</strong> · Impressão 3D sob medida<br>
   <span style="font-size:12.5px">Feito com carinho, camada por camada 💚</span><br>
   <a href="#" class="admin-secret-link" onclick="showView('admin');return false;">Acesso Restrito</a>
 </footer>
@@ -1457,7 +1494,7 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
     <span class="loyalty-promo-kicker">PROGRAMA DE FIDELIDADE</span>
     <div class="loyalty-promo-gift" aria-hidden="true">🎁⭐</div>
     <h2 id="loyalty-promo-title">Suas compras valem recompensas!</h2>
-    <p>Participe do PrintLab Rewards e acumule pontos nas suas compras e avaliações.</p>
+    <p>Participe do PrintTech Rewards e acumule pontos nas suas compras e avaliações.</p>
     <div class="loyalty-promo-reward"><strong>500 pontos = R$ 5</strong><span>em recompensa para solicitar na loja</span></div>
     <button class="loyalty-promo-join" id="loyalty-promo-join" type="button" onclick="joinLoyaltyPromo()">QUERO PARTICIPAR!</button>
     <span class="loyalty-promo-foot">É gratuito participar. Consulte seu saldo na área Minha Conta.</span>
@@ -1465,14 +1502,14 @@ body[data-layout-mode="desktop"] .tabs .tab{white-space:nowrap}
 </div>
 
 
-<!-- Assistente virtual PrintLab AI -->
+<!-- Assistente virtual PrintTech AI -->
 <button class="pl-ai-launch" id="pl-ai-launch" type="button" aria-controls="pl-ai-panel" aria-expanded="false">
   <span class="pl-ai-launch-icon" aria-hidden="true">🤖</span>
-  <span class="pl-ai-launch-copy"><strong>Ajuda PrintLab</strong><small>Estamos aqui para ajudar</small></span>
+  <span class="pl-ai-launch-copy"><strong>Ajuda PrintTech</strong><small>Estamos aqui para ajudar</small></span>
   <span class="pl-ai-online" aria-hidden="true"></span>
 </button>
-<section class="pl-ai-panel" id="pl-ai-panel" aria-label="Atendimento PrintLab" aria-hidden="true">
-  <header class="pl-ai-head"><div><strong>PrintLab 3D</strong><small>Assistente virtual</small></div><div class="pl-ai-head-actions"><button class="pl-ai-order-shortcut" id="pl-ai-order-open" type="button" title="Criar encomenda personalizada">＋ Encomenda</button><button class="pl-ai-close" id="pl-ai-close" type="button" aria-label="Fechar atendimento">×</button></div></header>
+<section class="pl-ai-panel" id="pl-ai-panel" aria-label="Atendimento PrintTech" aria-hidden="true">
+  <header class="pl-ai-head"><div><strong>PrintTech 3D</strong><small>Assistente virtual</small></div><div class="pl-ai-head-actions"><button class="pl-ai-order-shortcut" id="pl-ai-order-open" type="button" title="Criar encomenda personalizada">＋ Encomenda</button><button class="pl-ai-close" id="pl-ai-close" type="button" aria-label="Fechar atendimento">×</button></div></header>
   <div class="pl-ai-choices" id="pl-ai-choices">
     <button class="pl-ai-choice" id="pl-ai-start" type="button">🤖 Conversar com a assistente<small>Tire dúvidas e encontre produtos do catálogo.</small></button>
     <button class="pl-ai-choice" id="pl-ai-human" type="button">💬 Falar com uma pessoa<small>Abra o atendimento humano pelo WhatsApp.</small></button>
@@ -1535,7 +1572,7 @@ const auth = getAuth(app);
 auth.languageCode = "pt-BR";
 
 const CONFIG = Object.freeze({
-  storeName: "PrintLab 3D",
+  storeName: "PrintTech 3D",
   cloudinaryCloudName: "saemfnk0",
   cloudinaryPreset: "Impressão 3D",
   pixKey: "arthurnass@icloud.com",
@@ -1608,6 +1645,9 @@ let reviewCarouselTouchStartX = null;
 let reviewSubmissionInProgress = false;
 let appliedCouponCode = "";
 let appliedDiscount = 0;
+let promotionCoupons = [];
+let promotionContacts = [];
+let activeCoupon = null;
 let isExpress = false;
 let registrationInProgress = false;
 let pendingReceipt = null;
@@ -1948,7 +1988,7 @@ async function checkLoyaltyPromoMembership() {
         await setDoc(membershipRef, { joined: true, joinedAt: serverTimestamp() });
         try { localStorage.removeItem(LOYALTY_PROMO_PENDING_KEY); } catch (_) {}
         hideLoyaltyPromo();
-        showToast("🎉 Você agora participa do PrintLab Rewards!");
+        showToast("🎉 Você agora participa do PrintTech Rewards!");
         return;
       }
     }
@@ -1961,7 +2001,7 @@ async function checkLoyaltyPromoMembership() {
       }
     }, 850);
   } catch (error) {
-    console.error("Erro ao verificar participação no PrintLab Rewards:", error);
+    console.error("Erro ao verificar participação no PrintTech Rewards:", error);
     // Falha de rede não impede a loja de abrir; a promoção pode ser exibida novamente.
     setTimeout(() => modal.classList.add("open"), 1100);
   }
@@ -1976,17 +2016,17 @@ window.joinLoyaltyPromo = async function () {
       try { localStorage.setItem(LOYALTY_PROMO_PENDING_KEY, "1"); } catch (_) {}
       hideLoyaltyPromo();
       showView("account");
-      showToast("Entre ou crie sua conta para participar do PrintLab Rewards!");
+      showToast("Entre ou crie sua conta para participar do PrintTech Rewards!");
       return;
     }
     const membershipRef = doc(db, "loyaltyPromoMembers", currentUser.uid);
     const existing = await getDoc(membershipRef);
     if (!existing.exists()) await setDoc(membershipRef, { joined: true, joinedAt: serverTimestamp() });
     hideLoyaltyPromo();
-    showToast("🎉 Você agora participa do PrintLab Rewards!");
+    showToast("🎉 Você agora participa do PrintTech Rewards!");
   } catch (error) {
     showToast("Não foi possível registrar sua participação. Tente novamente.");
-    console.error("Erro ao registrar participação no PrintLab Rewards:", error);
+    console.error("Erro ao registrar participação no PrintTech Rewards:", error);
   } finally {
     loyaltyPromoActionBusy = false;
     if (button) { button.disabled = false; button.textContent = "QUERO PARTICIPAR!"; }
@@ -2382,7 +2422,7 @@ window.openModal = function (id) {
   const addButton = byId("modal-add-btn");
   addButton.disabled = stockState.soldOut;
   addButton.textContent = stockState.soldOut ? "Produto esgotado" : "Adicionar ao Carrinho";
-  const message = `Olá! Vi o produto *${product.name}* no site da PrintLab 3D e gostaria de tirar uma dúvida.`;
+  const message = `Olá! Vi o produto *${product.name}* no site da PrintTech 3D e gostaria de tirar uma dúvida.`;
   byId("modal-wa-btn").href = waLink(CONFIG.whatsappAdmin, message) || "#";
   byId("modal-wa-btn").setAttribute("rel", "noopener noreferrer");
   const badges = byId("modal-badges");
@@ -2480,7 +2520,7 @@ window.openProductReview = async function(productId) {
   activeProductReviewRating = Number(existing?.rating)||5;
   pendingProductReviewFiles = (existing?.images||[]).map(url=>({url:safeImageURL(url),file:null})).filter(item=>item.url).slice(0,3);
   byId('product-review-title').textContent = existing ? `Editar avaliação · ${product.name}` : `Avaliar · ${product.name}`;
-  byId('product-review-subtitle').textContent = existing ? 'Edite sua avaliação. Não serão gerados pontos novamente.' : 'Sua avaliação vale 50 pontos PrintLab Rewards.';
+  byId('product-review-subtitle').textContent = existing ? 'Edite sua avaliação. Não serão gerados pontos novamente.' : 'Sua avaliação vale 50 pontos PrintTech Rewards.';
   byId('product-review-comment').value = existing?.comment||'';
   byId('product-review-error').textContent='';
   renderProductReviewStars(); renderProductReviewPreviews();
@@ -2596,17 +2636,22 @@ window.removeItem = function (index) { cart.splice(index, 1); saveCart(); render
 window.applyCoupon = function () {
   const entered = byId("coupon-input").value.trim().toUpperCase();
   const message = byId("coupon-message");
-  if (entered === CONFIG.couponCode) {
+  const now = new Date();
+  const coupon = promotionCoupons.find(item => String(item.code || "").toUpperCase() === entered && item.active !== false) || (entered === CONFIG.couponCode ? { code: CONFIG.couponCode, percent: CONFIG.couponDiscount * 100, minimum: 0, active: true } : null);
+  const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+  const start = coupon?.startDate ? new Date(coupon.startDate + "T00:00:00") : null;
+  const end = coupon?.endDate ? new Date(coupon.endDate + "T23:59:59") : null;
+  if (coupon && (!start || now >= start) && (!end || now <= end) && subtotal >= Number(coupon.minimum || 0)) {
+    activeCoupon = coupon;
     appliedCouponCode = entered;
-    appliedDiscount = CONFIG.couponDiscount;
-    message.textContent = `Cupom aplicado! ${CONFIG.couponDiscount * 100}% de desconto (sujeito à validação no servidor).`;
+    appliedDiscount = Number(coupon.percent || 0) / 100;
+    message.textContent = `Cupom aplicado! ${coupon.percent}% de desconto.`;
     message.style.color = "var(--green-dark)";
     byId("coupon-area").style.display = "none";
     byId("discount-row").style.display = "flex";
   } else {
-    appliedCouponCode = "";
-    appliedDiscount = 0;
-    message.textContent = "Cupom inválido.";
+    activeCoupon = null; appliedCouponCode = ""; appliedDiscount = 0;
+    message.textContent = coupon ? "Este cupom ainda não está válido ou não atingiu a compra mínima." : "Cupom inválido ou inativo.";
     message.style.color = "var(--danger)";
   }
   renderCart();
@@ -2713,7 +2758,7 @@ window.scheduleShippingQuote = function () {
   // O frete é calculado manualmente pela loja após o recebimento do pedido.
 };
 window.calculateShipping = function () {
-  showToast("O frete será calculado pela PrintLab 3D após o envio do pedido.");
+  showToast("O frete será calculado pela PrintTech 3D após o envio do pedido.");
 };
 window.selectShippingOption = function () {};
 
@@ -2818,13 +2863,13 @@ function renderReceipt(order, customer) {
     : `<div style="background:var(--green-soft);border:1px dashed var(--green);border-radius:12px;padding:16px;margin-top:16px;text-align:center"><span style="font-size:13px;color:var(--green-dark);font-weight:600;display:block;margin-bottom:4px">Chave Pix</span><strong style="font-size:16px;color:var(--text)">${esc(CONFIG.pixKey)}</strong><p style="font-size:13px;margin-top:8px">Total com frete: <strong>${fmt(total)}</strong></p><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn btn-outline btn-sm" id="copy-pix-key">Copiar chave</button><button type="button" class="btn btn-outline btn-sm" id="copy-pix-total">Copiar valor</button></div></div>`;
   const selectedServiceText = order.shippingService ? `<div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px"><span class="muted">Transportadora</span><strong style="text-align:right">${esc(order.shippingCarrier || "")}${order.shippingService ? ` · ${esc(order.shippingService)}` : ""}</strong></div>` : "";
   const deliveryText = Number.isFinite(Number(order.shippingDeliveryTimeDays)) ? `<div style="display:flex;justify-content:space-between;margin-top:6px"><span class="muted">Prazo estimado</span><strong>${Number(order.shippingDeliveryTimeDays)} dia(s) útil(eis)</strong></div>` : "";
-  const message = `Olá! Enviei o pedido *${order.orderId}* na PrintLab 3D. Aguardo o orçamento do frete.`;
+  const message = `Olá! Enviei o pedido *${order.orderId}* na PrintTech 3D. Aguardo o orçamento do frete.`;
   const whatsapp = waLink(CONFIG.whatsappAdmin, message);
   const receiptItems = (order.items || []).map(item => {
     const kitColors = Array.isArray(item.kitColorDetails) && item.kitColorDetails.length ? item.kitColorDetails.map(entry => `${esc(entry.productName || "Item do kit")}: ${esc(entry.color)}`).join(" · ") : item.kitColors && typeof item.kitColors === "object" ? Object.entries(item.kitColors).map(([productId,color]) => `${esc(products.find(p=>p.id===productId)?.name || "Item do kit")}: ${esc(color)}`).join(" · ") : "";
     return `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px"><strong>${Number(item.qty)||1}× ${esc(item.name)}</strong>${kitColors ? `<small style="display:block;color:var(--muted)">${kitColors}</small>` : item.color ? `<small style="display:block;color:var(--muted)">Cor: ${esc(item.color)}</small>` : ""}</div>`;
   }).join("");
-  byId("cart-step-3").innerHTML = `<div class="order-success-screen" style="text-align:center;padding:24px 0"><div class="order-success-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><h3 style="font-size:21px;margin-bottom:8px">Pedido recebido com sucesso!</h3><p class="muted" style="font-size:14px;margin-bottom:5px">Obrigado, ${esc((customer.name || "Cliente").split(" ")[0])}.</p><div style="font-size:12px;color:var(--muted);margin-bottom:18px">Número do pedido</div><div style="display:inline-flex;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);font-weight:800;letter-spacing:.04em;margin-bottom:18px">${esc(order.orderId)}</div><div style="background:var(--bg-soft);border-radius:12px;padding:14px;text-align:left;font-size:14px"><strong style="display:block;margin-bottom:4px">Resumo do pedido</strong>${receiptItems}<div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Produtos, desconto e produção</span><strong>${fmt(order.amountBeforeShipping)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">Frete</span><strong>${shippingPending ? "A confirmar" : order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</strong></div>${selectedServiceText}${deliveryText}${!shippingPending ? `<div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);font-weight:800"><span>Total</span><span>${fmt(total)}</span></div>` : ""}</div><div class="order-next-steps"><div class="order-next-step"><span class="step-icon">📨</span><span><strong>1. Pedido recebido</strong><br><span class="muted">Seu pedido já chegou para a PrintLab 3D.</span></span></div><div class="order-next-step"><span class="step-icon">🚚</span><span><strong>2. Frete a combinar</strong><br><span class="muted">Vamos calcular o frete e informar o valor pelo WhatsApp.</span></span></div><div class="order-next-step"><span class="step-icon">💚</span><span><strong>3. Pagamento e produção</strong><br><span class="muted">Depois da confirmação do Pix, seu pedido segue para produção.</span></span></div></div>${paymentBlock}${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full" style="margin-top:16px;background:#25D366">Falar pelo WhatsApp</a>` : ""}<button type="button" class="btn btn-ghost w-full" style="margin-top:8px" onclick="closeCart();setCartStep(1)">Continuar comprando</button></div>`;
+  byId("cart-step-3").innerHTML = `<div class="order-success-screen" style="text-align:center;padding:24px 0"><div class="order-success-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg></div><h3 style="font-size:21px;margin-bottom:8px">Pedido recebido com sucesso!</h3><p class="muted" style="font-size:14px;margin-bottom:5px">Obrigado, ${esc((customer.name || "Cliente").split(" ")[0])}.</p><div style="font-size:12px;color:var(--muted);margin-bottom:18px">Número do pedido</div><div style="display:inline-flex;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);font-weight:800;letter-spacing:.04em;margin-bottom:18px">${esc(order.orderId)}</div><div style="background:var(--bg-soft);border-radius:12px;padding:14px;text-align:left;font-size:14px"><strong style="display:block;margin-bottom:4px">Resumo do pedido</strong>${receiptItems}<div style="display:flex;justify-content:space-between;margin-top:10px"><span class="muted">Produtos, desconto e produção</span><strong>${fmt(order.amountBeforeShipping)}</strong></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">Frete</span><strong>${shippingPending ? "A confirmar" : order.shippingFee === 0 ? "Grátis" : fmt(order.shippingFee)}</strong></div>${selectedServiceText}${deliveryText}${!shippingPending ? `<div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);font-weight:800"><span>Total</span><span>${fmt(total)}</span></div>` : ""}</div><div class="order-next-steps"><div class="order-next-step"><span class="step-icon">📨</span><span><strong>1. Pedido recebido</strong><br><span class="muted">Seu pedido já chegou para a PrintTech 3D.</span></span></div><div class="order-next-step"><span class="step-icon">🚚</span><span><strong>2. Frete a combinar</strong><br><span class="muted">Vamos calcular o frete e informar o valor pelo WhatsApp.</span></span></div><div class="order-next-step"><span class="step-icon">💚</span><span><strong>3. Pagamento e produção</strong><br><span class="muted">Depois da confirmação do Pix, seu pedido segue para produção.</span></span></div></div>${paymentBlock}${whatsapp ? `<a href="${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full" style="margin-top:16px;background:#25D366">Falar pelo WhatsApp</a>` : ""}<button type="button" class="btn btn-ghost w-full" style="margin-top:8px" onclick="closeCart();setCartStep(1)">Continuar comprando</button></div>`;
   if (!shippingPending) {
     byId("copy-pix-key").addEventListener("click", () => copyText(CONFIG.pixKey, "Chave Pix copiada."));
     byId("copy-pix-total").addEventListener("click", () => copyText(Number(total).toFixed(2), "Valor copiado."));
@@ -3211,7 +3256,7 @@ window.submitReview = async function () {
       loyaltyToastSuppressedUntil = Date.now() + 5000;
       byId("review-modal").classList.remove("open");
       clearReviewImages();
-      showToast("⭐ Avaliação enviada! Você ganhou 50 pontos PrintLab Rewards!");
+      showToast("⭐ Avaliação enviada! Você ganhou 50 pontos PrintTech Rewards!");
     }
   } catch (error) { showError("rev-error", firebaseMessage(error)); }
   finally {
@@ -3221,7 +3266,7 @@ window.submitReview = async function () {
   }
 };
 
-// PrintLab Rewards: the balance is private to the signed-in customer.
+// PrintTech Rewards: the balance is private to the signed-in customer.
 function subscribeMyLoyalty() {
   if (!currentUser || unsubMyLoyalty) return;
   const loyaltyRef = doc(db, "loyalty", currentUser.uid);
@@ -3231,7 +3276,7 @@ function subscribeMyLoyalty() {
     const nextPoints = Number(myLoyalty.points || 0);
     renderLoyalty();
     if (loyaltyLoaded && nextPoints > previousPoints && Date.now() > loyaltyToastSuppressedUntil) {
-      showToast(`🎉 Você ganhou ${nextPoints - previousPoints} pontos no PrintLab Rewards!`);
+      showToast(`🎉 Você ganhou ${nextPoints - previousPoints} pontos no PrintTech Rewards!`);
     }
     loyaltyLoaded = true;
   }, error => console.error("Erro ao carregar pontos de fidelidade:", error));
@@ -3249,7 +3294,7 @@ function renderLoyalty() {
   card.innerHTML = `
     <div style="text-align:center;padding:10px 4px 18px">
       <div style="font-size:36px;margin-bottom:6px">${tier.icon}</div>
-      <div style="font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--green-dark)">PRINTLAB REWARDS</div>
+      <div style="font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--green-dark)">PRINTTECH REWARDS</div>
       <div style="display:inline-flex;padding:6px 13px;border-radius:99px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:800;margin-top:7px">NÍVEL ${tier.name.toUpperCase()}</div>
       <h3 style="font-size:32px;margin:8px 0 2px">${points.toLocaleString("pt-BR")} pontos</h3>
       <p class="muted" style="font-size:13px">Seu saldo de fidelidade</p>
@@ -3284,7 +3329,7 @@ function renderLoyalty() {
 window.requestRewardRedemption = function () {
   const points = Math.max(0, Number(myLoyalty?.points || 0));
   if (points < 500) { showToast("Você ainda precisa de mais pontos para resgatar."); return; }
-  const link = waLink(CONFIG.whatsappAdmin, `Olá! Tenho ${points} pontos no PrintLab Rewards e gostaria de solicitar minha recompensa de R$ 5,00 de desconto.`);
+  const link = waLink(CONFIG.whatsappAdmin, `Olá! Tenho ${points} pontos no PrintTech Rewards e gostaria de solicitar minha recompensa de R$ 5,00 de desconto.`);
   if (link) window.open(link, "_blank", "noopener,noreferrer");
 };
 
@@ -3381,7 +3426,9 @@ function subscribeProducts() {
 function listenStoreSettings() {
   if (unsubStoreSettings) unsubStoreSettings();
   unsubStoreSettings = onSnapshot(doc(db, "settings", "store"), snapshot => {
-    storePaused = snapshot.exists() && snapshot.data().paused === true;
+    const storeSettings = snapshot.exists() ? snapshot.data() : {};
+    storePaused = storeSettings.paused === true;
+    promotionCoupons = Array.isArray(storeSettings.promotionCoupons) ? storeSettings.promotionCoupons : [];
     const banner = byId("global-store-banner");
     const button = byId("btn-pause-store");
     banner.classList.toggle("hidden", !storePaused);
@@ -3446,8 +3493,9 @@ window.logoutAdmin = async function () {
 };
 window.switchTab = function (name) {
   document.querySelectorAll(".tab[data-tab]").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === name));
-  ["overview", "orders", "products", "kits", "reports", "pos"].forEach(tab => byId(`tab-${tab}`).classList.toggle("hidden", name !== tab));
+  ["overview", "orders", "products", "kits", "reports", "promotions", "pos"].forEach(tab => byId(`tab-${tab}`).classList.toggle("hidden", name !== tab));
   if (name === "reports") renderSalesReport();
+  if (name === "promotions") { renderPromotionCoupons(); loadPromotionContacts(); }
   if (name === "kits") renderKitProductPicker();
   if (["customers", "pos", "requests"].includes(name)) loadCrmData();
 };
@@ -3562,7 +3610,7 @@ function renderAdminOrders() {
     const paymentLabel = order.paymentStatus === "paid" ? "Pagamento confirmado" : order.paymentStatus === "awaiting_shipping_quote" ? "Aguardando cotação do frete" : "Aguardando Pix";
     const shippingLabel = order.shippingCarrier ? `${order.shippingCarrier}${order.shippingService ? ` · ${order.shippingService}` : ""}` : "";
     const shippingTimeLabel = Number.isFinite(Number(order.shippingDeliveryTimeDays)) ? ` · Prazo estimado: ${Number(order.shippingDeliveryTimeDays)} dia(s) útil(eis)` : "";
-    const wa = waLink(customer.phone, `Olá, ${customer.name || "tudo bem"}! Sobre seu pedido ${order.orderId || order.id} na PrintLab 3D.`);
+    const wa = waLink(customer.phone, `Olá, ${customer.name || "tudo bem"}! Sobre seu pedido ${order.orderId || order.id} na PrintTech 3D.`);
     const itemHTML = (order.items || []).map(item => {
       const lineTotal = Number.isFinite(Number(item.lineTotal)) ? Number(item.lineTotal) : Number(item.price) * Number(item.qty || item.quantity || 0);
       const discountNote = Number(item.quantityDiscountAmount) > 0 ? `<small style="display:block;color:var(--green-dark)">${Number(item.quantityDiscountPercent)}% de desconto · economia ${fmt(item.quantityDiscountAmount)}</small>` : "";
@@ -4081,6 +4129,34 @@ window.deleteProduct = async function (id) {
   catch (error) { alert(firebaseMessage(error)); }
 };
 
+// Promoções e cupons administráveis pelo painel. Os dados ficam em settings/store.
+window.savePromotionCoupon = async function(event){
+  event.preventDefault(); if(!(await userIsAdmin())) return;
+  const title=byId("promo-title").value.trim(),code=byId("promo-code").value.trim().toUpperCase();
+  const percent=Number(byId("promo-percent").value),minimum=Number(byId("promo-minimum").value||0);
+  const startDate=byId("promo-start").value||"",endDate=byId("promo-end").value||"";
+  if(!title||! /^[A-Z0-9_-]{3,24}$/.test(code)||!Number.isFinite(percent)||percent<1||percent>90||minimum<0){alert("Confira o nome, o código, o desconto e a compra mínima.");return;}
+  if(startDate&&endDate&&endDate<startDate){alert("A validade não pode ser anterior à data de início.");return;}
+  const coupon={id:code, title, code, percent, minimum:roundMoney(minimum), startDate,endDate,message:byId("promo-message").value.trim(),active:byId("promo-active").checked,updatedAt:new Date().toISOString()};
+  const list=[...promotionCoupons.filter(x=>String(x.code||"").toUpperCase()!==code),coupon];
+  const button=byId("promo-save-btn");button.disabled=true;button.textContent="Salvando…";
+  try{await setDoc(doc(db,"settings","store"),{promotionCoupons:list,updatedAt:serverTimestamp()},{merge:true});promotionCoupons=list;byId("promotion-form").reset();byId("promo-active").checked=true;renderPromotionCoupons();showToast("Promoção salva!");}
+  catch(error){alert("Não foi possível salvar a promoção: "+firebaseMessage(error));}
+  finally{button.disabled=false;button.textContent="Salvar promoção";}
+};
+window.renderPromotionCoupons=function(){
+  const host=byId("promotion-list");if(!host)return;
+  if(!promotionCoupons.length){host.innerHTML='<div class="empty">Nenhum cupom cadastrado ainda.</div>';return;}
+  host.innerHTML=promotionCoupons.map(c=>`<article class="crm-item" style="margin-bottom:10px"><div class="crm-item-head"><strong>${esc(c.title||"Promoção")}</strong><span class="badge">${c.active===false?"Inativo":"Ativo"}</span></div><p style="margin:6px 0;font-size:13px">Código: <strong>${esc(c.code||"")}</strong> · ${Number(c.percent||0)}% de desconto</p><p class="crm-muted">Compra mínima: ${fmt(Number(c.minimum||0))}${c.endDate?" · Até "+esc(c.endDate):" · Sem data final"}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-outline btn-sm" type="button" onclick="usePromotionMessage('${esc(c.code||"")}')">Usar na divulgação</button><button class="btn btn-ghost btn-sm" type="button" onclick="togglePromotionCoupon('${esc(c.code||"")}')">${c.active===false?"Ativar":"Desativar"}</button><button class="btn btn-ghost btn-sm" type="button" onclick="deletePromotionCoupon('${esc(c.code||"")}')">Excluir</button></div></article>`).join("");
+};
+window.togglePromotionCoupon=async function(code){if(!(await userIsAdmin()))return;const list=promotionCoupons.map(c=>String(c.code).toUpperCase()===String(code).toUpperCase()?{...c,active:c.active===false}:c);try{await setDoc(doc(db,"settings","store"),{promotionCoupons:list,updatedAt:serverTimestamp()},{merge:true});promotionCoupons=list;renderPromotionCoupons();}catch(e){alert(firebaseMessage(e));}};
+window.deletePromotionCoupon=async function(code){if(!(await userIsAdmin())||!confirm("Excluir este cupom?"))return;const list=promotionCoupons.filter(c=>String(c.code).toUpperCase()!==String(code).toUpperCase());try{await setDoc(doc(db,"settings","store"),{promotionCoupons:list,updatedAt:serverTimestamp()},{merge:true});promotionCoupons=list;renderPromotionCoupons();showToast("Cupom excluído.");}catch(e){alert(firebaseMessage(e));}};
+window.usePromotionMessage=function(code){const c=promotionCoupons.find(x=>String(x.code).toUpperCase()===String(code).toUpperCase());if(!c)return;byId("promo-broadcast-message").value=c.message||`Olá! Temos uma promoção especial na PrintTech 3D: use o cupom ${c.code} e ganhe ${c.percent}% de desconto${c.endDate?` até ${c.endDate}`:""}. Aproveite!`;};
+window.loadPromotionContacts=async function(){if(!(await userIsAdmin()))return;const host=byId("promotion-contacts");if(!host)return;host.innerHTML='<div class="empty">Carregando contatos…</div>';try{const [crmSnap,userSnap]=await Promise.all([getDocs(collection(db,"crmCustomers")),getDocs(collection(db,"users"))]);const map=new Map();crmSnap.docs.forEach(d=>{const x=d.data(),phone=normalizePhoneForSearch(x.phone);if(phone.length>=10)map.set(phone,{id:"crm_"+d.id,name:x.name||"Cliente",phone:x.phone,source:"Cadastro de atendimento"});});userSnap.docs.forEach(d=>{const x=d.data(),phone=normalizePhoneForSearch(x.phone);if(phone.length>=10)map.set(phone,{id:"user_"+d.id,name:x.name||"Cliente",phone:x.phone,source:"Conta da loja"});});promotionContacts=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));renderPromotionContacts();}catch(e){host.innerHTML='<div class="empty">Não foi possível carregar os contatos. Verifique as permissões do Firestore.</div>';console.error(e);}};
+function renderPromotionContacts(){const host=byId("promotion-contacts");if(!host)return;if(!promotionContacts.length){host.innerHTML='<div class="empty">Nenhum contato com WhatsApp válido foi encontrado.</div>';return;}host.innerHTML=promotionContacts.map((c,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border);font-size:13px"><input type="checkbox" class="promo-contact-check" value="${i}" style="width:auto"><span><strong>${esc(c.name)}</strong><br><span class="muted">${esc(c.phone)} · ${esc(c.source)}</span></span></label>`).join("");}
+window.selectPromotionContacts=function(checked){document.querySelectorAll(".promo-contact-check").forEach(el=>el.checked=!!checked);};
+window.openPromotionWhatsApp=function(){const message=byId("promo-broadcast-message").value.trim();if(!message){alert("Escreva a mensagem da promoção primeiro.");return;}const selected=[...document.querySelectorAll(".promo-contact-check:checked")].map(el=>promotionContacts[Number(el.value)]).filter(Boolean);if(!selected.length){alert("Selecione pelo menos um contato que autorizou receber promoções.");return;}const host=byId("promotion-send-status");host.innerHTML=`${selected.length} links prontos. Abra cada conversa e envie a mensagem manualmente:<div style="display:grid;gap:7px;margin-top:10px">${selected.map(c=>{let phone=normalizePhoneForSearch(c.phone);if(phone.length===10||phone.length===11)phone="55"+phone;const url=`https://wa.me/${phone}?text=${encodeURIComponent(message)}`;return `<a class="btn btn-outline btn-sm" href="${url}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp de ${esc(c.name)}</a>`;}).join("")}</div>`;};
+
 // Scroll effects
 function initScrollAnimations() {
   if (!("IntersectionObserver" in window)) {
@@ -4132,7 +4208,7 @@ window.shareActiveProduct = async function() {
   if (!product) return;
   const url = new URL(window.location.href);
   url.searchParams.set("produto", product.id);
-  const shareData = { title: product.name + " | PrintLab 3D", text: "Olha este produto da PrintLab 3D: " + product.name, url: url.toString() };
+  const shareData = { title: product.name + " | PrintTech 3D", text: "Olha este produto da PrintTech 3D: " + product.name, url: url.toString() };
   try {
     if (navigator.share) await navigator.share(shareData);
     else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url.toString()); showToast("Link do produto copiado!"); }
@@ -4181,7 +4257,7 @@ function checkPromotionAlerts() {
   const message = priceDrops.length === 1 ? `${priceDrops[0].name} está com preço reduzido!` : `${priceDrops.length} produtos tiveram redução de preço!`;
   showToast(message);
   if ("Notification" in window && Notification.permission === "granted" && document.visibilityState === "visible") {
-    try { new Notification("Promoção na PrintLab 3D", { body: message }); } catch (_) {}
+    try { new Notification("Promoção na PrintTech 3D", { body: message }); } catch (_) {}
   }
 }
 function openProductFromSharedLink() {
@@ -4221,15 +4297,15 @@ function initEnhancedFooter() {
   const year = byId("pl-footer-year");
   if (year) year.textContent = new Date().getFullYear();
   const wa = document.querySelector(".pl-footer-whatsapp");
-  if (wa) wa.href = waLink(CONFIG.whatsappAdmin, "Olá! Gostaria de falar com a PrintLab 3D.") || "#";
+  if (wa) wa.href = waLink(CONFIG.whatsappAdmin, "Olá! Gostaria de falar com a PrintTech 3D.") || "#";
   const button = byId("pl-promo-subscribe");
   const enabled = readJSON(PL_PROMO_ALERT_KEY, false) === true;
   if (button) { button.textContent = enabled ? "Avisos ativados ✓" : "Ativar avisos"; button.classList.toggle("active", enabled); }
 }
 
 
-// Integração do chat PrintLab AI com o Cloudflare Worker.
-const PRINTLAB_AI_ENDPOINT = "https://printlab-ai.thurzinnxx27.workers.dev/chat";
+// Integração do chat PrintTech AI com o Cloudflare Worker.
+const PRINTTECH_AI_ENDPOINT = "https://printlab-ai.thurzinnxx27.workers.dev/chat";
 // O histórico existe somente enquanto esta página estiver aberta. Ao atualizar o site,
 // a variável volta vazia e uma nova conversa começa automaticamente.
 let printLabAIHistory = [];
@@ -4304,7 +4380,7 @@ function printLabAISetMode(mode) {
   if (back) back.hidden = !active;
   if (log) log.hidden = !active;
   if (active && log && !log.children.length) {
-    printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintLab 3D. Posso ajudar a encontrar produtos, comparar opções, explicar impressão 3D e organizar uma encomenda personalizada. Você pode digitar livremente ou usar os recursos de voz e imagem.", "bot");
+    printLabAIAddMessage("Oi! Que bom ter você por aqui! 💚 Sou a assistente da PrintTech 3D. Posso ajudar a encontrar produtos, comparar opções, explicar impressão 3D e organizar uma encomenda personalizada. Você pode digitar livremente ou usar os recursos de voz e imagem.", "bot");
   }
   if (active) byId("pl-ai-input")?.focus();
 }
@@ -4325,7 +4401,7 @@ async function printLabAISend(message) {
   printLabAIHistory = printLabAIHistory.slice(-12);
   if (send) { send.disabled = true; send.textContent = "…"; }
   const log = byId("pl-ai-log");
-  let pending = document.createElement("div"); pending.className = "pl-ai-msg bot pl-ai-typing"; pending.setAttribute("aria-label","PrintLab está pensando"); pending.innerHTML = '<span style="font-size:12px;margin-right:3px">PrintLab está pensando</span><i></i><i></i><i></i>'; log?.appendChild(pending); if (log) log.scrollTop = log.scrollHeight;
+  let pending = document.createElement("div"); pending.className = "pl-ai-msg bot pl-ai-typing"; pending.setAttribute("aria-label","PrintTech está pensando"); pending.innerHTML = '<span style="font-size:12px;margin-right:3px">PrintTech está pensando</span><i></i><i></i><i></i>'; log?.appendChild(pending); if (log) log.scrollTop = log.scrollHeight;
   try {
     // Os produtos são os mesmos já carregados pelo listener do Firestore na loja.
     const catalog = products.slice(0, 200).map(p => ({
@@ -4333,7 +4409,7 @@ async function printLabAISend(message) {
       price: p.price ?? null, category: p.category || "", colors: p.colors || "",
       isKit: p.isKit === true, kitItems: Array.isArray(p.kitItems) ? p.kitItems.map(item => ({ name: item.name || "", qty: Number(item.qty) || 1 })) : []
     }));
-    const response = await fetch(PRINTLAB_AI_ENDPOINT, {
+    const response = await fetch(PRINTTECH_AI_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message, products: catalog, history: printLabAIHistory.slice(0, -1) })
@@ -4348,7 +4424,7 @@ async function printLabAISend(message) {
   } catch (error) {
     pending.remove();
     printLabAIAddMessage("Não consegui acessar a assistente agora. Você pode tentar novamente ou falar com uma pessoa pelo WhatsApp. 💚", "bot");
-    console.error("PrintLab AI:", error);
+    console.error("PrintTech AI:", error);
   } finally {
     if (send) { send.disabled = false; send.textContent = "Enviar"; }
     byId("pl-ai-input")?.focus();
@@ -4362,7 +4438,7 @@ function printLabAIOpenOrder() {
   layer.innerHTML=`<div class="pl-ai-order-card"><h3>🧩 Sua encomenda personalizada</h3><p>Conte sua ideia com o máximo de detalhes. Você poderá revisar tudo antes de enviar. A solicitação só será criada depois da sua confirmação.</p>
     <div class="pl-ai-order-note">🔐 Para vincular a encomenda à sua conta, é necessário estar conectado e ter nome, e-mail e telefone atualizados no perfil.</div>
     <form id="pl-ai-order-form">
-      <div class="pl-ai-order-field"><label for="pl-order-description">O que você deseja que a PrintLab produza? *</label><textarea id="pl-order-description" required maxlength="2500" placeholder="Ex.: Quero um suporte personalizado para meu controle..."></textarea></div>
+      <div class="pl-ai-order-field"><label for="pl-order-description">O que você deseja que a PrintTech produza? *</label><textarea id="pl-order-description" required maxlength="2500" placeholder="Ex.: Quero um suporte personalizado para meu controle..."></textarea></div>
       <div class="pl-ai-order-field"><label for="pl-order-qty">Quantidade *</label><input id="pl-order-qty" type="number" min="1" max="50" value="1" required></div>
       <div class="pl-ai-order-grid"><div class="pl-ai-order-field"><label for="pl-order-color">Cor desejada</label><input id="pl-order-color" maxlength="120" placeholder="Ex.: preto fosco"></div><div class="pl-ai-order-field"><label for="pl-order-measures">Medidas aproximadas</label><input id="pl-order-measures" maxlength="300" placeholder="Ex.: 15 x 8 x 4 cm"></div></div>
       <div class="pl-ai-order-field"><label for="pl-order-details">Detalhes, personalizações e observações</label><textarea id="pl-order-details" maxlength="2000" placeholder="Formato, encaixes, texto, logotipo, preferências..."></textarea></div>
@@ -4388,14 +4464,14 @@ async function printLabAISubmitOrderReview(event){
   if(!description){alert("Descreva o que deseja encomendar.");return;}
   const files=[...(byId("pl-order-images").files||[])];if(files.length>5){alert("Envie no máximo 5 imagens.");return;}
   const color=byId("pl-order-color").value.trim(),measures=byId("pl-order-measures").value.trim(),notes=byId("pl-order-details").value.trim();
-  const summary=`ENCOMENDA PERSONALIZADA\n\nCliente: ${customerName}\nE-mail: ${customerEmail}\nTelefone: ${customerPhone}\n\nO que deseja: ${description}\nQuantidade: ${quantity}\nCor: ${color||"A definir"}\nMedidas: ${measures||"A definir"}\nDetalhes: ${notes||"Nenhum"}\nImagens: ${files.length}\n\nA solicitação será enviada para análise da PrintLab, sem preço ou produção aprovados.\n\nConfirmar envio?`;
+  const summary=`ENCOMENDA PERSONALIZADA\n\nCliente: ${customerName}\nE-mail: ${customerEmail}\nTelefone: ${customerPhone}\n\nO que deseja: ${description}\nQuantidade: ${quantity}\nCor: ${color||"A definir"}\nMedidas: ${measures||"A definir"}\nDetalhes: ${notes||"Nenhum"}\nImagens: ${files.length}\n\nA solicitação será enviada para análise da PrintTech, sem preço ou produção aprovados.\n\nConfirmar envio?`;
   if(!confirm(summary))return;
   const button=byId("pl-order-review");button.disabled=true;button.textContent="Enviando solicitação…";
   try{
     const imageUrls=[];for(const file of files)imageUrls.push(await uploadCloudinaryImage(file,5*1024*1024));
     const data={userId:currentUser.uid,customerName,customerEmail,customerPhone,description,quantity,color,measures,notes,images:imageUrls,quotedPrice:null,status:"recebida",source:"assistente_ia",createdBy:"ai",createdByType:"ai",origin:"assistente_ia",conversationSummary:printLabAIHistory.slice(-10).map(m=>`${m.role}: ${m.text}`).join("\n").slice(0,5000),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
     const requestRef=await addDoc(collection(db,"customRequests"),data);
-    byId("pl-ai-order-layer").hidden=true;printLabAIAddMessage(`Sua solicitação foi enviada! 💚\n\nNúmero de referência: ${requestRef.id}\nStatus: Aguardando análise.\n\nEla já está vinculada à sua conta e aparecerá em suas encomendas personalizadas. A equipe da PrintLab vai avaliar os detalhes e retornar com as próximas informações.`,"bot");
+    byId("pl-ai-order-layer").hidden=true;printLabAIAddMessage(`Sua solicitação foi enviada! 💚\n\nNúmero de referência: ${requestRef.id}\nStatus: Aguardando análise.\n\nEla já está vinculada à sua conta e aparecerá em suas encomendas personalizadas. A equipe da PrintTech vai avaliar os detalhes e retornar com as próximas informações.`,"bot");
     printLabAIHistory.push({role:"model",text:`Solicitação personalizada enviada. Referência: ${requestRef.id}. Status: aguardando análise.`});printLabAIHistory=printLabAIHistory.slice(-12);
     showToast("Encomenda enviada para análise!");
   }catch(error){console.error("Falha ao criar encomenda pela IA:",error);alert(`Não foi possível enviar a encomenda. ${firebaseMessage(error)}\n\nSe aparecer falta de permissão, será necessário ajustar as regras do Firestore para permitir que cada cliente autenticado crie somente solicitações vinculadas ao próprio UID.`);}
@@ -4416,7 +4492,7 @@ function printLabAIStartDirect() {
   printLabAIOpen();
   printLabAISetMode("ai");
 }
-function initPrintLabAIInvite() {
+function initPrintTechAIInvite() {
   const invite = byId("pl-ai-invite");
   if (!invite) return;
   const shownKey = "pl_ai_invite_shown_session_v1";
@@ -4449,7 +4525,7 @@ function initPrintLabAIInvite() {
   byId("pl-ai-close")?.addEventListener("click", () => invite.classList.remove("show"));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) maybeShow(); });
 }
-function initPrintLabAI() {
+function initPrintTechAI() {
   byId("pl-ai-launch")?.addEventListener("click", printLabAIOpen);
   byId("pl-ai-close")?.addEventListener("click", printLabAIClose);
   byId("pl-ai-start")?.addEventListener("click", () => printLabAISetMode("ai"));
@@ -4461,7 +4537,7 @@ function initPrintLabAI() {
   byId("pl-ai-image-input")?.addEventListener("change", () => { const files=[...(byId("pl-ai-image-input").files||[])]; if(files.length) { alert("As imagens podem ser enviadas junto com uma encomenda personalizada pelo botão ＋ Encomenda. O chat atual ainda não interpreta imagens automaticamente."); byId("pl-ai-image-input").value=""; } });
   byId("pl-ai-human")?.addEventListener("click", () => {
     const context=printLabAIHistory.slice(-8).map(item=>`${item.role === "user" ? "Cliente" : "Assistente"}: ${item.text}`).join("\n");
-    const message="Olá! Vim pelo atendimento do site PrintLab 3D e gostaria de falar com uma pessoa.\n\nResumo da conversa com a assistente:\n"+(context||"O cliente ainda não iniciou uma conversa.");
+    const message="Olá! Vim pelo atendimento do site PrintTech 3D e gostaria de falar com uma pessoa.\n\nResumo da conversa com a assistente:\n"+(context||"O cliente ainda não iniciou uma conversa.");
     const link = waLink(CONFIG.whatsappAdmin, message);
     if (link) window.open(link, "_blank", "noopener,noreferrer");
   });
@@ -4485,8 +4561,8 @@ function init() {
   setCartStep(1);
   renderCart();
   initEnhancedFooter();
-  initPrintLabAI();
-  initPrintLabAIInvite();
+  initPrintTechAI();
+  initPrintTechAIInvite();
   const searchInput = byId("product-search");
   if (searchInput) {
     document.addEventListener("click", event => {
